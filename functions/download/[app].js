@@ -1,8 +1,110 @@
 const APPS = {
   cut: { url: "https://github.com/alijojo2122joon-jpg/Amiri-video-edit/releases/download/v1.1.0-build40/AmiriCut-1.1.0.apk", file: "AmiriCut-1.1.0.apk" },
-  offroad: { url: "https://github.com/alijojo2122joon-jpg/amiri-offroad-native/releases/download/localtest-v26/AmiriOffroad-LocalTest-v26.apk", file: "AmiriOffroad-LocalTest-v26.apk" }
 };
 const LOCAL_APPS={
+  offroad: {
+  "file": "AmiriOffroad-LocalTest-v27.apk",
+  "size": 69446026,
+  "etag": "ada9f16f948dc617a622b17281e8868f7dea1b3c262a2e02b65063cb66b4f206",
+  "parts": [
+    {
+      "path": "downloads/offroad-v27/part-0.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-1.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-2.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-3.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-4.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-5.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-6.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-7.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-8.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-9.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-10.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-11.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-12.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-13.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-14.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-15.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-16.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-17.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-18.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-19.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-20.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-21.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-22.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v27/part-23.bin",
+      "size": 446026
+    }
+  ]
+},
   "dns": {
     "file": "Amiri-DNS-2.0.0.apk",
     "size": 96172,
@@ -61,6 +163,29 @@ async function localDownload(request,env,item){
   }
   h.set("Content-Length",String(end-start+1));
   if(request.method==="HEAD")return new Response(null,{status,headers:h});
+  if(item===LOCAL_APPS.offroad){
+    const stream=new FixedLengthStream(end-start+1);
+    const writer=stream.writable.getWriter();
+    async function sendParts(){
+      let base=0;
+      try{
+        for(const part of item.parts){
+          const first=base;
+          base+=part.size;
+          if(first>end)break;
+          if(base<=start)continue;
+          const response=await env.ASSETS.fetch(new Request(new URL("/"+part.path,request.url)));
+          if(!response.ok)throw Error("Missing APK part");
+          const bytes=new Uint8Array(await response.arrayBuffer());
+          if(bytes.length!==part.size)throw Error("Wrong APK part size");
+          await writer.write(bytes.subarray(Math.max(0,start-first),Math.min(part.size,end-first+1)));
+        }
+        await writer.close();
+      }catch(error){await writer.abort(error).catch(()=>{});}
+    }
+    void sendParts();
+    return new Response(stream.readable,{status,headers:h});
+  }
   try{
     const out=new Uint8Array(end-start+1);let base=0,written=0;
     for(const part of item.parts){
