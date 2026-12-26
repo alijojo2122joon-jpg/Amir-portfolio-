@@ -222,18 +222,27 @@
 (()=>{
   const NS='http://www.w3.org/2000/svg',reduce=matchMedia('(prefers-reduced-motion: reduce)');
   let snowKey=0,dropKey=0;
+  // Deliberately decorate only exposed, outer surfaces. Media and nested controls stay clean.
   const snowShapes=[
-    'M1 9 Q5 4 16 5 Q27 1 38 4 Q50 0 61 4 Q76 2 89 4 Q100 1 111 4 Q123 0 134 4 Q150 2 163 5 Q178 0 187 4 Q197 4 199 9 Q195 12 188 11 Q181 17 174 11 Q159 9 152 12 Q143 16 135 11 Q123 9 111 12 Q100 16 91 11 Q80 8 67 12 Q60 16 50 11 Q35 9 22 12 Q10 17 1 9Z',
-    'M1 8 Q9 3 20 4 Q32 0 47 3 Q60 6 71 3 Q85 0 99 4 Q113 2 124 5 Q138 1 152 3 Q163 1 175 5 Q188 1 199 8 Q197 13 185 12 Q176 16 167 11 Q154 9 143 12 Q130 14 121 11 Q109 17 98 11 Q82 10 70 12 Q53 16 45 11 Q32 10 22 13 Q8 14 1 8Z',
-    'M1 9 Q8 4 19 4 Q30 1 42 4 Q56 0 67 4 Q80 2 94 5 Q107 1 119 4 Q135 1 148 4 Q162 0 174 5 Q190 1 199 9 Q192 14 181 11 Q171 17 165 11 Q149 10 136 13 Q125 9 112 12 Q102 17 91 11 Q79 9 67 13 Q54 16 43 11 Q30 9 19 12 Q8 16 1 9Z'
+    'M2 24 Q7 20 13 21 Q18 15 25 17 Q28 10 34 11 Q37 3 45 5 Q52 1 58 10 Q65 7 71 14 Q79 12 85 19 Q91 16 99 21 Q108 19 117 24 C107 27 99 27 94 25 C79 28 70 25 59 27 C42 28 28 25 19 27 Q8 29 2 24Z',
+    'M2 24 Q8 19 16 20 Q19 12 26 13 Q30 6 39 9 Q44 7 51 13 Q53 15 59 15 Q66 13 71 21 Q77 21 81 24 Q70 27 60 25 Q45 29 33 25 Q17 28 2 24Z M91 24 Q97 19 103 21 Q108 14 114 19 Q118 20 119 24 Q110 27 91 24Z',
+    'M4 24 Q9 21 17 21 Q21 16 27 16 Q30 7 38 9 Q44 1 53 6 Q62 5 66 13 Q74 9 80 15 Q85 16 89 21 Q101 19 108 23 L117 24 Q108 28 99 26 Q85 29 72 26 Q60 31 49 26 Q34 28 23 26 Q11 29 4 24Z',
+    'M4 24 Q11 17 21 19 Q24 12 33 15 Q37 7 45 12 Q49 14 52 19 Q59 19 64 24 Q48 27 33 25 Q16 28 4 24Z M76 24 Q81 19 88 20 Q91 11 99 15 Q104 12 110 20 Q115 20 119 24 Q100 28 76 24Z'
   ];
-  function snow(node){
+  function snow(node,side,shape){
     const id='winter-snow-'+(++snowKey),svg=document.createElementNS(NS,'svg');
-    svg.setAttribute('class','winter-cap');svg.setAttribute('viewBox','0 0 200 18');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
-    svg.innerHTML='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#f1fbff"/><stop offset="1" stop-color="#a6d9ed"/></linearGradient></defs><path d="'+snowShapes[snowKey%3]+'" fill="url(#'+id+')"/>';
+    svg.setAttribute('class','winter-cap winter-cap-'+side);svg.setAttribute('viewBox','0 0 120 32');svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+    svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+    svg.innerHTML='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".62" stop-color="#f7fdff"/><stop offset="1" stop-color="#b7deec"/></linearGradient></defs><path d="'+snowShapes[shape%snowShapes.length]+'" fill="url(#'+id+')" stroke="#d2ecf6" stroke-width=".25"/>';
     node.classList.add('winter-surface');node.append(svg);
   }
-  document.querySelectorAll('.nav,.hero-image,.app-card,.about,.search,.guide,.chip,.primary,.download,.float,.sound-toggle,.gallery button,.video-frame,.game-feature,.version').forEach(snow);
+  document.querySelectorAll('.nav').forEach(node=>{snow(node,'left',1);snow(node,'right',3)});
+  document.querySelectorAll('.primary').forEach(node=>snow(node,'right',0));
+  document.querySelectorAll('.float').forEach(node=>snow(node,node.classList.contains('fcut')?'left':'right',node.classList.contains('fcut')?2:1));
+  document.querySelectorAll('.app-card').forEach((node,i)=>snow(node,i%2?'right':'left',i%4));
+  document.querySelectorAll('.about').forEach(node=>snow(node,'left',3));
+  // No snow on .hero-image, .video-frame, .game-feature, galleries,
+  // inner buttons, search fields or controls layered inside other shapes.
   if(reduce.matches)return;
   const base="M24 1 C10 1 1 11 1 26 L1 74 C1 89 10 99 24 99 C36 99 42 99 48 99 C52 99 55 99 58 99 C62 99 64 99 66 99 C70 99 75 99 82 99 C94 99 108 99 113 99 C115 99 117 99 119 99 C123 99 126 99 130 99 C134 99 140 99 146 99 C155 99 164 99 168 99 C171 99 173 99 176 99 C179 99 181 99 184 99 C188 99 191 99 196 99 C209 99 219 89 219 74 L219 26 C219 11 209 1 196 1 Z",neck="M-10 93 C-8 95 -5 98 -4 98 C-3 99 -8 99 0 99 C8 99 3 99 4 98 C5 98 8 95 10 93 Z",drop="M0 143 C-2 150 -7 154 -7 159 C-7 165 -4 169 0 169 C4 169 7 165 7 159 C7 154 2 150 0 143 Z";
   function contour(node,badge){
@@ -271,4 +280,12 @@
   if(!root.classList.contains('performance-lite')){
     let last=0,slow=0,count=0;function sample(now){if(last){count++;if(now-last>29)slow++}last=now;if(count<22){requestAnimationFrame(sample)}else if(slow>=9)root.classList.add('performance-lite')}requestAnimationFrame(sample);
   }
+})();
+
+/* Pause background motion while media takes priority and when the tab is hidden. */
+(()=>{
+  const root=document.documentElement,videos=[...document.querySelectorAll('video')];
+  function mediaBudget(){root.classList.toggle('media-priority',videos.some(v=>!v.paused&&!v.ended))}
+  for(const v of videos)for(const type of ['play','pause','ended','emptied'])v.addEventListener(type,mediaBudget);
+  document.addEventListener('visibilitychange',()=>root.classList.toggle('document-hidden',document.hidden));
 })();
