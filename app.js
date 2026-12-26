@@ -32,16 +32,16 @@
    The page's native scrolling is untouched; all input listeners are passive. */
 (()=>{
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-
+  if(reduced.matches)return;
   
-  // The music file is attenuated offline for mobile browsers.
+  // A tiny procedural paper-rip sound: no MP3, downloads or background audio.
   const soundButton=document.getElementById('paper-sound-toggle');
   let soundOn=true, audioCtx=null, ripBuffer=null, activeRip=null;
   try{soundOn=localStorage.getItem('econogreen-paper-sound')!=='off'}catch(_){}
   function soundUI(){
     if(!soundButton)return;
     soundButton.setAttribute('aria-pressed',String(soundOn));
-    soundButton.setAttribute('title',soundOn?'Music and paper sound on (tap to mute)':'Music and paper sound off (tap to enable)');
+    soundButton.setAttribute('title',soundOn?'Paper sound on (tap to mute)':'Paper sound off (tap to enable)');
   }
   function unlockSound(){
     if(!soundOn||reduced.matches)return;
@@ -85,34 +85,6 @@
     try{localStorage.setItem('econogreen-paper-sound',soundOn?'on':'off')}catch(_){}
     soundUI();if(soundOn)unlockSound();else if(activeRip){try{activeRip.stop()}catch(_){}}
   });
-  const music=new Audio();
-  music.preload='none';
-  music.loop=true;
-  const promos=[...document.querySelectorAll('video')];
-  let interacted=false;
-  function syncMusic(){
-    if(!interacted || !soundOn || document.hidden || promos.some(v=>!v.paused&&!v.ended)){
-      music.pause();
-      return;
-    }
-    if(!music.src)music.src='media/winter.m4a';
-    if(music.paused)music.play().catch(()=>{ /* Retry on the next user gesture. */ });
-  }
-  function activate(e){
-    if(!e.isTrusted)return;
-    interacted=true;
-    if(e.target.closest?.('video'))return;
-    syncMusic();
-  }
-  document.addEventListener('click',activate);
-  document.addEventListener('keydown',e=>{
-    if(!e.repeat && !e.target.closest?.('button,input') && ['Enter',' '].includes(e.key))activate(e);
-  });
-  for(const v of promos)for(const event of ['play','pause','ended','emptied'])v.addEventListener(event,syncMusic);
-  document.addEventListener('visibilitychange',syncMusic);
-  window.addEventListener('pagehide',()=>music.pause());
-  window.addEventListener('pageshow',syncMusic);
-  if(reduced.matches)return;
   document.addEventListener('pointerdown',unlockSound,{passive:true});
   document.addEventListener('touchstart',unlockSound,{passive:true});
 
@@ -280,7 +252,7 @@
     const counts=[1,3,4],n=badge?(node.classList.contains('fcut')?1:4):counts[dropKey%3];
     const pos=n===1?[110]:n===3?[40,109,177]:[31,81,139,188];
     const droplets=pos.map((x,i)=>{
-      const period=(4.8+Math.random()*2.8).toFixed(2),delay=(-(i*1.28+Math.random()*.63)).toFixed(2),press=(i*.16+Math.random()*.07).toFixed(2),dx=Math.round(x+(Math.random()-.5)*8);
+      const period=(4.3+Math.random()*2.6).toFixed(2),delay=(-(i*1.28+Math.random()*.63)).toFixed(2),press=(i*.16+Math.random()*.07).toFixed(2),dx=Math.round(x+(Math.random()-.5)*8);
       return '<g transform="translate('+dx+' 0)" style="--period:'+period+'s;--delay:'+delay+'s;--press-delay:'+press+'s"><path class="drip-neck" d="'+neck+'" fill="url(#'+id+')"/><path class="fall-drop" d="'+drop+'" fill="url(#'+id+')"/></g>'
     }).join('');
     svg.innerHTML='<defs><linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop stop-color="'+colors[0]+'"/><stop offset="1" stop-color="'+colors[1]+'"/></linearGradient></defs><path class="fluid-body" d="'+base+'" fill="url(#'+id+')"/>'+droplets;
@@ -318,41 +290,113 @@
   document.addEventListener('visibilitychange',()=>root.classList.toggle('document-hidden',document.hidden));
 })();
 
-// Route the background through the gutters when cards move or resize.
+/* Connect actual store shapes with responsive, chamfered circuit traces.
+   Layout work is debounced and never runs as a scroll animation. */
 (()=>{
-  const layer=document.createElement('div');
-  layer.className='circuit';
-  layer.setAttribute('aria-hidden','true');
-  document.body.prepend(layer);
-  const nodes=[...document.querySelectorAll('.brand,.primary,.hero-image,.float,.search,.chip,.app-card,.about')];
-  function layout(){
-    const w=document.body.clientWidth;
-    const origin=document.body.getBoundingClientRect();
-    const boxes=nodes.map(el=>el.getBoundingClientRect()).filter(b=>b.width);
-    const paths=[];
-    for(const side of [0,1]){
-      const x=side?w-Math.max(7,(w-1200)*.23):Math.max(7,(w-1200)*.23);
-      const points=boxes.filter(b=>Number(b.left+b.width/2>w/2)===side||b.width>w*.69)
-        .map(b=>[Math.round((side?b.right:b.left)-origin.left),Math.round(b.top-origin.top+b.height*.38)])
-        .sort((a,b)=>a[1]-b[1]);
-      let prev;
-      for(const [edge,y] of points){
-        const bend=Math.min(18,Math.floor(Math.abs(edge-x)/2));
-        const corner=x+(side?-bend:bend);
-        if(prev && y-prev.y>prev.bend+bend+8)
-          paths.push('M'+prev.edge+' '+prev.y+' H'+prev.corner+' L'+x+' '+(prev.y+prev.bend)+' V'+(y-bend)+' L'+corner+' '+y+' H'+edge);
-        prev={edge,y,bend,corner};
-      }
-    }
-    layer.innerHTML='<svg width="100%" height="100%">'+paths.map(d=>'<path d="'+d+'"/>').join('')+'</svg>';
-    paths.forEach((d,i)=>{
-      const beam=document.createElement('i');
-      beam.style.offsetPath='path("'+d+'")';
-      beam.style.animationDelay=-(i*.83)+'s';
-      beam.style.animationDuration=(4+i%4)+'s';
-      layer.append(beam);
-    });
+  const layer=document.getElementById('circuit-layer');if(!layer)return;
+  const NS='http://www.w3.org/2000/svg';
+  let observer=null,timer=0,resizeObserver=null;
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  const pt=(x,y)=>({x,y});
+  function box(el,base){
+    if(!el||el.hidden)return null;const r=el.getBoundingClientRect();
+    if(r.width<5||r.height<5)return null;
+    return {l:r.left-base.left,r:r.right-base.left,t:r.top-base.top,b:r.bottom-base.top,w:r.width,h:r.height};
   }
-  const observer=new ResizeObserver(layout);
-  for(const el of [document.body,...nodes])observer.observe(el);
+  function chamfer(points){
+    const p=points.filter((v,i)=>i===0||Math.hypot(v.x-points[i-1].x,v.y-points[i-1].y)>.4);
+    if(p.length<2)return '';
+    const f=v=>Math.round(v.x*10)/10+' '+Math.round(v.y*10)/10;
+    let d='M'+f(p[0]);
+    for(let i=1;i<p.length-1;i++){
+      const a=p[i-1],b=p[i],c=p[i+1],l1=Math.hypot(a.x-b.x,a.y-b.y),l2=Math.hypot(c.x-b.x,c.y-b.y);
+      const k=Math.min(8,l1*.38,l2*.38);
+      const u=pt(b.x+(a.x-b.x)*k/l1,b.y+(a.y-b.y)*k/l1),v=pt(b.x+(c.x-b.x)*k/l2,b.y+(c.y-b.y)*k/l2);
+      d+=' L'+f(u)+' L'+f(v);
+    }
+    return d+' L'+f(p[p.length-1]);
+  }
+  function geometry(a,b,w,index){
+    const overlap=Math.min(a.b,b.b)-Math.max(a.t,b.t);
+    if(a.r+12<b.l&&overlap>12){
+      const sy=clamp((a.t+a.b)/2,b.t+12,b.b-12),ty=clamp((b.t+b.b)/2,a.t+12,a.b-12),mx=(a.r+b.l)/2;
+      const main=[pt(a.r,ty),pt(mx,ty),pt(mx,sy),pt(b.l,sy)];
+      return {points:main,branch:[pt(mx,(ty+sy)/2),pt(mx,(ty+sy)/2+20),pt(mx+5,(ty+sy)/2+25)],parallel:null};
+    }
+    const down=b.t>=a.t,preferRight=index%2===1||overlap>0;
+    const side=preferRight?'r':'l';
+    const rail=side==='r'?clamp(Math.max(a.r,b.r)+13,7,w-6):clamp(Math.min(a.l,b.l)-13,6,w-7);
+    const ay=overlap>0?clamp((b.t+b.b)/2,a.t+10,a.b-10):down?a.b-Math.min(32,a.h*.23):a.t+Math.min(32,a.h*.23);
+    const by=overlap>0?(b.t+b.b)/2:down?b.t+Math.min(32,b.h*.23):b.b-Math.min(32,b.h*.23);
+    const ax=a[side],bx=b[side],dir=side==='r'?-1:1;
+    const mid=(ay+by)/2,branchY=mid+(by>ay?9:-9);
+    return {points:[pt(ax,ay),pt(rail,ay),pt(rail,by),pt(bx,by)],
+      branch:[pt(rail,mid),pt(rail+dir*5,branchY),pt(rail+dir*12,branchY)],
+      parallel:Math.abs(by-ay)>125?[pt(rail+dir*4,Math.min(ay,by)+18),pt(rail+dir*4,Math.max(ay,by)-18)]:null};
+  }
+  function makeRoute(g,index,w){
+    const all=[...g.points,...g.branch,...(g.parallel||[])],x=Math.max(0,Math.floor(Math.min(...all.map(p=>p.x))-8)),y=Math.max(0,Math.floor(Math.min(...all.map(p=>p.y))-8));
+    const width=Math.max(12,Math.min(w-x+4,Math.ceil(Math.max(...all.map(p=>p.x))+8-x)));
+    const height=Math.max(12,Math.ceil(Math.max(...all.map(p=>p.y))+8-y));
+    const local=p=>pt(p.x-x,p.y-y),main=g.points.map(local),branch=g.branch.map(local),parallel=g.parallel?.map(local);
+    const d=chamfer(main);if(!d)return null;
+    const svg=document.createElementNS(NS,'svg'),tone=['tone-green','tone-violet','tone-teal'][index%3];
+    svg.setAttribute('class','circuit-route '+tone+(index%2?' reverse':''));svg.setAttribute('width',String(width));svg.setAttribute('height',String(height));svg.setAttribute('viewBox','0 0 '+width+' '+height);
+    svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.style.left=x+'px';svg.style.top=y+'px';
+    svg.style.setProperty('--pulse-time',(4.2+index%4*.85)+'s');svg.style.setProperty('--pulse-delay',(-index*.91)+'s');
+    const node=(p,inner=false)=>'<circle class="circuit-node" cx="'+p.x+'" cy="'+p.y+'" r="3.05"/>'+(inner?'<circle class="circuit-node-inner" cx="'+p.x+'" cy="'+p.y+'" r="1.05"/>':'');
+    svg.innerHTML='<path class="circuit-track" d="'+d+'"/>'+(parallel?'<path class="circuit-secondary" d="'+chamfer(parallel)+'"/>':'')+
+      '<path class="circuit-branch" d="'+chamfer(branch)+'"/>'+node(branch[branch.length-1])+node(main[0],true)+node(main[main.length-1],true)+
+      '<path class="circuit-halo" d="'+d+'" pathLength="100"/><path class="circuit-pulse" d="'+d+'" pathLength="100"/>';
+    return svg;
+  }
+  function rebuild(){
+    timer=0;const base=document.body.getBoundingClientRect(),w=Math.max(320,document.documentElement.clientWidth);
+    const nav=box(document.querySelector('.nav'),base),cta=box(document.querySelector('.hero .primary'),base),hero=box(document.querySelector('.hero-image'),base);
+    const floats=[...document.querySelectorAll('.hero-visual .float')].map(el=>box(el,base)).filter(Boolean),cards=[...document.querySelectorAll('.app-card:not([hidden])')].map(el=>box(el,base)).filter(Boolean),about=box(document.querySelector('.about'),base);
+    const links=[];const link=(a,b)=>{if(a&&b)links.push([a,b])};
+    link(nav,cta);link(cta,hero);floats.forEach(f=>link(hero,f));if(cards.length){link(hero,cards[0]);for(let i=1;i<cards.length;i++)link(cards[i-1],cards[i]);link(cards[cards.length-1],about)}else link(hero,about);
+    observer?.disconnect();layer.replaceChildren();if('IntersectionObserver'in window)observer=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle('route-visible',entry.isIntersecting)),{threshold:0});
+    links.forEach(([a,b],i)=>{const route=makeRoute(geometry(a,b,w,i),i,w);if(!route)return;layer.append(route);if(observer)observer.observe(route);else route.classList.add('route-visible')});
+  }
+  function schedule(){clearTimeout(timer);timer=setTimeout(rebuild,125)}
+  rebuild();
+  window.addEventListener('resize',schedule,{passive:true});window.addEventListener('load',schedule,{once:true});
+  if('ResizeObserver'in window){resizeObserver=new ResizeObserver(schedule);for(const el of document.querySelectorAll('.nav,.hero,.hero-image,.app-card,.about'))resizeObserver.observe(el)}
+  document.fonts?.ready.then(schedule).catch(()=>{});
+})();
+
+/* User-provided music: starts only after a trusted interaction; optionally mute it.
+   Native audio streams on demand, and stops while promotional videos play. */
+(()=>{
+  const audio=document.getElementById('background-music'),button=document.getElementById('background-music-toggle');
+  if(!audio||!button)return;
+  let enabled=true,interacted=false,played=false,pending=false;
+  try{enabled=localStorage.getItem('econogreen-music')!=='off'}catch(_){}
+  audio.volume=.9; // Source is already reduced by 15 dB.
+  const media=[...document.querySelectorAll('video')];
+  const otherPlaying=()=>media.some(v=>!v.paused&&!v.ended);
+  function update(){button.setAttribute('aria-pressed',String(enabled));button.classList.toggle('is-playing',!audio.paused);button.title=enabled?'Music · A Long Time Ago — Peder B. Helland (tap to mute)':'Music off (tap to play)'}
+  function start(){
+    if(!enabled||!interacted||otherPlaying()||document.hidden||pending||!audio.paused)return;
+    pending=true;audio.play().then(()=>{played=true}).catch(()=>{}).finally(()=>{pending=false;update()})
+  }
+  function stop(){audio.pause();update()}
+  function remember(){try{localStorage.setItem('econogreen-music',enabled?'on':'off')}catch(_){}}
+  button.addEventListener('click',()=>{
+    interacted=true;
+    if(!enabled||(!played&&audio.paused)){enabled=true;remember();start()}else{enabled=false;remember();stop()}update();
+  });
+  function gesture(e){
+    if(e.target instanceof Element&&e.target.closest('#background-music-toggle,video,a[data-apk]'))return;
+    if(navigator.connection?.saveData&&!played)return;
+    interacted=true;start();
+  }
+  document.addEventListener('pointerdown',gesture,{passive:true});
+  document.addEventListener('touchend',gesture,{passive:true});
+  document.addEventListener('keydown',gesture);
+  for(const v of media){v.addEventListener('play',stop);for(const event of ['pause','ended','emptied'])v.addEventListener(event,start)}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else start()});
+  for(const event of ['play','pause','ended','error'])audio.addEventListener(event,update);
+  update();
 })();
