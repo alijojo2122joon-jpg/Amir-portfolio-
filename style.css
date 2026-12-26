@@ -280,3 +280,9 @@ html.performance-lite .circuit-halo,html.performance-lite .secondary-pulse{displ
 .power-activating .power-intro::before{background:radial-gradient(ellipse at center,#4ad9fa6c,transparent 68%)}
 @media(max-width:800px){.power-word{font-size:clamp(20px,5.8vw,30px);max-width:210px;letter-spacing:.055em}}
 @media(max-width:360px){.power-word{font-size:clamp(18px,5.3vw,20px);max-width:180px}}
+
+/* Final circuit density: deliberate space between just one, two or three wires. */
+.circuit-track{opacity:.64;stroke-width:1.05}.circuit-track.wire-alt{opacity:.48;stroke-width:.94}
+.circuit-route.local-route .circuit-track{opacity:.63;stroke-width:.87}.circuit-route.local-route .circuit-track.wire-alt{opacity:.48;stroke-width:.78}
+.circuit-pulse{stroke-width:1.75}.circuit-halo{stroke-width:4.5;opacity:.31}
+@media(max-width:800px){.circuit-track{stroke-width:.95;opacity:.67}.circuit-halo{stroke-width:3.9;opacity:.30}.circuit-route.local-route .circuit-pulse{stroke-width:1.3}}

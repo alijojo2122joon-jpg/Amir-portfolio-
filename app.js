@@ -294,7 +294,7 @@
    Many static wires, at most two travelling pulses per local SVG, no per-scroll drawing. */
 (()=>{
   const layer=document.getElementById('circuit-layer');if(!layer)return;
-  const NS='http://www.w3.org/2000/svg',pattern=[7,4,5,3,6],routeSeed=Math.random()*91;
+  const NS='http://www.w3.org/2000/svg',pattern=[3,2,1],routeSeed=Math.random()*91;
   let observer=null,timer=0,resizeObserver=null,serial=0,motionRoutes=[],motionFrame=0,heroInView=true;
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v)),pt=(x,y)=>({x,y});
   function box(el,base){
@@ -323,6 +323,18 @@
       else{const a=normals[i-1],b=normals[i],denom=1+a.x*b.x+a.y*b.y;if(denom<.15){nx=b.x;ny=b.y}else{nx=(a.x+b.x)/denom;ny=(a.y+b.y)/denom}}
       return pt(v.x+nx*k,v.y+ny*k);
     });
+  }
+  function separatedTrack(points,k){
+    const result=offsetPath(points,k);
+    if(result.length<2||Math.abs(k)<.01)return result;
+    // Fan out the attachment pins a little more than the intermediate rails.
+    // The rails stay distinct, and each wire lands at its own place on the shape.
+    const p=clean(points),a=p[0],b=p[1],c=p[p.length-2],d=p[p.length-1];
+    const l1=Math.hypot(b.x-a.x,b.y-a.y),l2=Math.hypot(d.x-c.x,d.y-c.y);
+    const extra=k*.34;
+    result[0]=pt(result[0].x-(b.y-a.y)/l1*extra,result[0].y+(b.x-a.x)/l1*extra);
+    result[result.length-1]=pt(result.at(-1).x-(d.y-c.y)/l2*extra,result.at(-1).y+(d.x-c.x)/l2*extra);
+    return result;
   }
   function geometry(a,b,w,index,opts){
     const gapY=Math.min(a.b,b.b)-Math.max(a.t,b.t),breadth=opts.breadth;
@@ -355,9 +367,10 @@
       branch:!opts.local&&Math.abs(ay-by)>105?[pt(rail,mid),pt(rail+dir*5,mid+7),pt(rail+dir*12,mid+7)]:null};
   }
   function makeRoute(a,b,width,index,opts={}){
-    const count=opts.count||pattern[index%pattern.length];
-    const spacing=opts.local?1.65:(width<700?1.8:2.55),breadth=(count-1)*spacing/2;
-    const g=geometry(a,b,width,index,{...opts,breadth}),tracks=Array.from({length:count},(_,i)=>offsetPath(g.points,(i-(count-1)/2)*spacing)).filter(p=>p.length>1);
+    const requested=opts.count||0;
+    const count=requested?({1:1,2:2,3:1,4:2,5:2,6:3,7:3}[requested]||2):pattern[index%pattern.length];
+    const spacing=opts.local?4.6:(width<700?5.8:8),breadth=(count-1)*spacing/2;
+    const g=geometry(a,b,width,index,{...opts,breadth}),tracks=Array.from({length:count},(_,i)=>separatedTrack(g.points,(i-(count-1)/2)*spacing)).filter(p=>p.length>1);
     if(!tracks.length)return null;
     const moving=!!(opts.movingA||opts.movingB),pad=moving?17:7;
     const all=tracks.flat().concat(g.branch||[]),x=Math.max(0,Math.floor(Math.min(...all.map(v=>v.x))-pad)),y=Math.max(0,Math.floor(Math.min(...all.map(v=>v.y))-pad));
@@ -397,7 +410,7 @@
             if(Math.abs(b.x-a.x)>=Math.abs(b.y-a.y))p[n-2].y+=db.y;else p[n-2].x+=db.x;
           }
         }
-        const updated=Array.from({length:count},(_,i)=>offsetPath(p,(i-(count-1)/2)*spacing).map(local));
+        const updated=Array.from({length:count},(_,i)=>separatedTrack(p,(i-(count-1)/2)*spacing).map(local));
         if(updated.some(t=>t.length<2))return;
         for(let parity=0;parity<2;parity++)trackNodes[parity]?.setAttribute('d',updated.filter((_,i)=>i%2===parity).map(chamfer).join(' '));
         pins?.setAttribute('d',updated.flatMap(t=>[t[0],t.at(-1)]).map(v=>'M'+(v.x+1.15)+' '+v.y+' a1.15 1.15 0 1 0 -2.3 0 a1.15 1.15 0 1 0 2.3 0 Z').join(' '));
@@ -437,15 +450,15 @@
     else link(box(cta,base),box(hero,base),{count:5});
     floats.forEach((f,i)=>link(box(hero,base),f.box,{count:i?4:7,side:'r',movingB:f.el}));
     if(floats.length>1)link(floats[0].box,floats[1].box,{count:6,side:'r',movingA:floats[0].el,movingB:floats[1].el});
-    if(music&&floats.length){const f=floats[Math.floor(routeSeed)%floats.length];link(box(music,base),f.box,{count:3,movingB:f.el})}
+
     link(box(hero,base),box(search,base),{count:7,side:'l'});
     if(chips.length){
       const input=box(search,base);
       for(let i=0;i<chips.length;i++)link(input,chips[i],{count:[3,4,5,6][i%4],directGap:true,side:i%2?'r':'l'});
-      for(let i=1;i<chips.length;i++)link(chips[i-1],chips[i],{count:[3,4,6][(i-1)%3]});
+      for(let i=1;i<chips.length;i++)link(chips[i-1],chips[i],{count:3});
     }
     if(cards.length){
-      if(chips.length){for(let i=0;i<chips.length;i++)link(chips[i],cards[0],{count:[5,3,4,7][i%4],directGap:true,side:i%2?'r':'l'})}
+      if(chips.length){for(const i of [...new Set([0,chips.length-1])])link(chips[i],cards[0],{count:i?7:5,directGap:true,side:i%2?'r':'l'})}
       else link(box(search,base)||box(hero,base),cards[0],{count:7,side:'r'});
       for(let i=1;i<cards.length;i++)link(cards[i-1],cards[i],{count:i%2?5:7});link(cards.at(-1),box(about,base),{count:5,side:'l'})}
     else link(box(search,base),box(about,base),{count:4});
