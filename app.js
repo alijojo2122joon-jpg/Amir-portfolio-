@@ -300,7 +300,7 @@
   function box(el,base){
     if(!el||el.hidden)return null;const r=el.getBoundingClientRect();
     if(r.width<4||r.height<4)return null;
-    return {l:r.left-base.left,r:r.right-base.left,t:r.top-base.top,b:r.bottom-base.top,w:r.width,h:r.height};
+    return {l:r.left-base.left,r:r.right-base.left,t:r.top-base.top,b:r.bottom-base.top,w:r.width,h:r.height,el};
   }
   function clean(points){return points.filter((p,i)=>!i||Math.hypot(p.x-points[i-1].x,p.y-points[i-1].y)>.4)}
   function chamfer(points){
@@ -358,9 +358,9 @@
     }
     return true;
   }
-  function sidePin(r,side,breadth){
+  function sidePin(r,side,breadth,ratio=.5){
     const margin=Math.min(Math.max(3,breadth*1.4+2),side==='l'||side==='r'?r.h/2:r.w/2);
-    const x=clamp(r.l+r.w*.5,r.l+margin,r.r-margin),y=clamp(r.t+r.h*.5,r.t+margin,r.b-margin);
+    const x=clamp(r.l+r.w*ratio,r.l+margin,r.r-margin),y=clamp(r.t+r.h*ratio,r.t+margin,r.b-margin);
     return side==='l'?pt(r.l,y):side==='r'?pt(r.r,y):side==='t'?pt(x,r.t):pt(x,r.b);
   }
   function leadFrom(pin,side,lead){
@@ -374,8 +374,8 @@
     const as=opts.anchorA?[opts.anchorA,...sideOrder.filter(s=>s!==opts.anchorA)]:sideOrder;
     const bs=opts.enterTop||opts.anchorB==='t'?['t','r','l','b']:opts.anchorB?[opts.anchorB,...sideOrder.filter(s=>s!==opts.anchorB)]:['t','b','r','l'];
     const relevant=obstacles.filter(r=>r.b>=Math.min(a.t,b.t)-45&&r.t<=Math.max(a.b,b.b)+45);
-    const xs=[limit,w-limit,(a.l+b.r)/2,Math.min(a.l,b.l)-lead,Math.max(a.r,b.r)+lead,...relevant.flatMap(r=>[r.l-lead,r.r+lead])].map(v=>clamp(v,limit,w-limit));
-    const ys=[Math.max(limit,Math.min(a.t,b.t)-lead),(a.b+b.t)/2,Math.max(a.b,b.b)+lead,...relevant.flatMap(r=>[r.t-lead,r.b+lead])].map(v=>clamp(v,limit,maxY-limit));
+    const xs=[...new Set([limit,w-limit,(a.l+b.r)/2,Math.min(a.l,b.l)-lead,Math.max(a.r,b.r)+lead,...relevant.flatMap(r=>[r.l-lead,r.r+lead])].map(v=>Math.round(clamp(v,limit,w-limit)*2)/2))];
+    const ys=[...new Set([Math.max(limit,Math.min(a.t,b.t)-lead),(a.b+b.t)/2,Math.max(a.b,b.b)+lead,...relevant.flatMap(r=>[r.t-lead,r.b+lead])].map(v=>Math.round(clamp(v,limit,maxY-limit)*2)/2))];
     let best=null,score=Infinity;
     const choose=(p,sa,sb)=>{
       p=clean(p);
@@ -385,12 +385,16 @@
       if(cost>=score||!clearRoute(p,a,b,obstacles,breadth))return;
       best={points:p,branch:null};score=cost;
     };
-    for(const sa of as)for(const sb of bs){
-      const pa=sidePin(a,sa,breadth),pb=sidePin(b,sb,breadth),la=leadFrom(pa,sa,lead),lb=leadFrom(pb,sb,lead);
+    function scan(sa,sb,ra,rb){
+      const pa=sidePin(a,sa,breadth,ra),pb=sidePin(b,sb,breadth,rb),la=leadFrom(pa,sa,lead),lb=leadFrom(pb,sb,lead);
       choose([pa,la,pt(lb.x,la.y),lb,pb],sa,sb);choose([pa,la,pt(la.x,lb.y),lb,pb],sa,sb);
       for(const rail of xs)choose([pa,la,pt(rail,la.y),pt(rail,lb.y),lb,pb],sa,sb);
       for(const rail of ys)choose([pa,la,pt(la.x,rail),pt(lb.x,rail),lb,pb],sa,sb);
     }
+    for(const sa of as)for(const sb of bs)scan(sa,sb,.5,.5);
+    // Overlapping floating badges can expose only the upper/lower part of a side.
+    // Try alternative exposed pins only if the central positions cannot be routed.
+    if(!best){for(const sa of as)for(const sb of bs)for(const r of [.24,.76]){scan(sa,sb,r,.5);scan(sa,sb,.5,r)}if(!best&&(opts.movingA||opts.movingB))for(const sa of as)for(const sb of bs)for(const ra of [.24,.76])for(const rb of [.24,.76])scan(sa,sb,ra,rb)}
     return best;
   }
   function geometry(a,b,w,index,opts){
@@ -415,9 +419,9 @@
       const left=a.r<=b.l+1?a:b,right=left===a?b:a;
       const lo=Math.max(left.t,right.t),hi=Math.min(left.b,right.b),mid=(lo+hi)/2;
       const gap=right.l-left.r;
-      if(gap<18)return {points:[pt(left.r,mid),pt(right.l,mid)],branch:null};
-      const mx=(left.r+right.l)/2,sy=clamp(left.t+left.h*.46,lo+2,hi-2),ty=clamp(right.t+right.h*.54,lo+2,hi-2);
-      return {points:[pt(left.r,sy),pt(mx,sy),pt(mx,ty),pt(right.l,ty)],branch:gap>50?[pt(mx,mid),pt(mx,mid+12),pt(mx+7,mid+19)]:null};
+      if(gap<18){const points=[pt(left.r,mid),pt(right.l,mid)];return {points:left===a?points:points.reverse(),branch:null}}
+      const mx=(left.r+right.l)/2,sy=clamp(left.t+left.h*.46,lo+2,hi-2),ty=clamp(right.t+right.h*.54,lo+2,hi-2),points=[pt(left.r,sy),pt(mx,sy),pt(mx,ty),pt(right.l,ty)];
+      return {points:left===a?points:points.reverse(),branch:null};
     }
     const down=b.t>=a.t,side=(opts.side||(Math.sin(index*19.73+routeSeed)>0||gapY>0?'r':'l')),margin=Math.max(5,breadth+2);
     const rail=side==='r'?clamp(Math.max(a.r,b.r)+Math.max(10,breadth+2),margin,w-margin):clamp(Math.min(a.l,b.l)-Math.max(10,breadth+2),margin,w-margin);
@@ -428,6 +432,17 @@
     return {points:[pt(ax,ay),pt(rail,ay),pt(rail,by),pt(bx,by)],
       branch:!opts.local&&Math.abs(ay-by)>105?[pt(rail,mid),pt(rail+dir*5,mid+7),pt(rail+dir*12,mid+7)]:null};
   }
+  function snapPin(p,reference,r){
+    const distances=[['l',Math.abs(reference.x-r.l)],['r',Math.abs(reference.x-r.r)],['t',Math.abs(reference.y-r.t)],['b',Math.abs(reference.y-r.b)]].sort((a,b)=>a[1]-b[1]);
+    const side=distances[0][0],my=Math.min(10,r.h*.24),mx=Math.min(12,r.w*.24);
+    if(side==='l'||side==='r')return pt(r[side],clamp(p.y,r.t+my,r.b-my));
+    return pt(clamp(p.x,r.l+mx,r.r-mx),r[side]);
+  }
+  function pinnedTrack(points,k,a,b){
+    const p=separatedTrack(points,k);if(p.length<2)return p;
+    p[0]=snapPin(p[0],points[0],a);p[p.length-1]=snapPin(p.at(-1),points.at(-1),b);return p;
+  }
+  function shiftBox(r,d){return {...r,l:r.l+d.x,r:r.r+d.x,t:r.t+d.y,b:r.b+d.y}}
   function makeRoute(a,b,width,index,opts={}){
     const requested=opts.count||0;
     let count=requested?({1:1,2:2,3:1,4:2,5:2,6:3,7:3}[requested]||2):pattern[index%pattern.length];
@@ -438,7 +453,7 @@
       const breadth=(count-1)*spacing/2,settings={...opts,breadth};
       g=routeAround(a,b,width,index,settings,geometry(a,b,width,index,settings));
       if(!g)continue;
-      tracks=Array.from({length:count},(_,i)=>separatedTrack(g.points,(i-(count-1)/2)*spacing)).filter(p=>p.length>1);
+      tracks=Array.from({length:count},(_,i)=>pinnedTrack(g.points,(i-(count-1)/2)*spacing,a,b)).filter(p=>p.length>1);
       if(tracks.length===count&&tracks.every(p=>clearRoute(p,a,b,opts.obstacles||[a,b],0)))break;
       g=null;
     }
@@ -458,7 +473,7 @@
     const pulse=(p,secondary=false)=>'<path class="circuit-halo '+(secondary?'secondary-pulse':'')+'" d="'+chamfer(p)+'" pathLength="100"/><path class="circuit-pulse '+(secondary?'secondary-pulse':'')+'" d="'+chamfer(p)+'" pathLength="100"/>';
     const active=index%count,alt=(active+Math.floor(count/2))%count;
     svg.innerHTML=wires+'<path class="circuit-pins" d="'+pinD+'"/>'+node(paths[active][0],true,'wire-start-node')+node(paths[active].at(-1),true,'wire-end-node')+
-      (g.branch?'<path class="circuit-branch" d="'+chamfer(g.branch.map(local))+'"/>'+node(local(g.branch.at(-1)),true):'')+
+      
       pulse(paths[active])+(count>=5?pulse(paths[alt],true):'');
     // Only three routes can touch floating badges. Their stationary end never moves.
     // Keep SVG bounds and the central rail fixed; update just local path coordinates.
@@ -481,7 +496,7 @@
             if(Math.abs(b.x-a.x)>=Math.abs(b.y-a.y))p[n-2].y+=db.y;else p[n-2].x+=db.x;
           }
         }
-        const updated=Array.from({length:count},(_,i)=>separatedTrack(p,(i-(count-1)/2)*spacing).map(local));
+        const updated=Array.from({length:count},(_,i)=>pinnedTrack(p,(i-(count-1)/2)*spacing,opts.movingA?shiftBox(a,da):a,opts.movingB?shiftBox(b,db):b).map(local));
         if(updated.some(t=>t.length<2))return;
         for(let parity=0;parity<2;parity++)trackNodes[parity]?.setAttribute('d',updated.filter((_,i)=>i%2===parity).map(chamfer).join(' '));
         pins?.setAttribute('d',updated.flatMap(t=>[t[0],t.at(-1)]).map(v=>'M'+(v.x+1.15)+' '+v.y+' a1.15 1.15 0 1 0 -2.3 0 a1.15 1.15 0 1 0 2.3 0 Z').join(' '));
@@ -491,15 +506,78 @@
     }
     return svg;
   }
-  function mount(container,links,width,height){
-    const obstacles=[];for(const item of links)for(const r of [item.a,item.b])if(r&&!obstacles.some(x=>sameRect(x,r)))obstacles.push(r);
-    for(const link of links){
-      if(!link.a||!link.b)continue;
-      const route=makeRoute(link.a,link.b,width,serial++,{...(link.opts||{}),obstacles,scopeHeight:height});
-      if(!route)continue;container.append(route);
-      if(route.moveEndpoints)motionRoutes.push({route,a:link.opts.movingA||null,b:link.opts.movingB||null,ax:link.a.l,ay:link.a.t,bx:link.b.l,by:link.b.t,last:null});
-      if(observer)observer.observe(route);else route.classList.add('route-visible');
+  // A pulse ends at a shape. One second later, wash light over that shape's own label.
+  const energyTimers=new WeakMap(),lastEnergy=new WeakMap();
+  function labelOf(shape){
+    if(!shape)return null;
+    if(shape.matches('.app-card'))return shape.querySelector('h3');
+    if(shape.matches('.float'))return shape.querySelector('b');
+    if(shape.matches('.hero-image'))return shape.querySelector('.image-caption strong');
+    if(shape.matches('.nav'))return shape.querySelector('.brand>span:not(.brand-mark)');
+    if(shape.matches('.about'))return shape.querySelector('h2');
+    if(shape.matches('.guide'))return shape.querySelector('strong');
+    if(shape.matches('.search'))return shape.querySelector('input');
+    if(shape.matches('.download,.music-toggle'))return shape.querySelector(':scope > span:not(.fluid-light)');
+    if(shape.matches('.primary,.chip,.version,.feature-tags span,.nav nav a')){
+      const existing=shape.querySelector(':scope > .energy-label');if(existing)return existing;
+      const text=[...shape.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(!text)return null;
+      const span=document.createElement('span');span.className='energy-label';span.textContent=text.textContent;shape.replaceChild(span,text);return span;
     }
+    return null; // Icons and unlabeled shapes have no text to illuminate.
+  }
+  function queueEnergy(shape,route){
+    if(!shape||energyTimers.has(shape)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(performance.now()-(lastEnergy.get(shape)||-1e9)<2700)return;
+    const timer=setTimeout(()=>{
+      energyTimers.delete(shape);
+      const root=document.documentElement;
+      if(!route.isConnected||!shape.isConnected||document.hidden||root.classList.contains('scroll-priority')||root.classList.contains('media-priority')||root.classList.contains('power-waiting'))return;
+      const r=shape.getBoundingClientRect();if(r.bottom<=0||r.top>=innerHeight)return;
+      const label=labelOf(shape);if(!label)return;
+      lastEnergy.set(shape,performance.now());
+      if(label.matches('input')){label.classList.add('energy-input');setTimeout(()=>label.classList.remove('energy-input'),850);return}
+      label.style.setProperty('--energy-ink',getComputedStyle(label).color||'#e7f7ff');
+      label.classList.add('energy-travel');
+      const remove=()=>label.classList.remove('energy-travel');
+      label.addEventListener('animationend',remove,{once:true});setTimeout(remove,1100);
+    },1000);
+    energyTimers.set(shape,timer);
+  }
+  function mount(container,links,width,height,extra=[]){
+    const anchors=[];
+    for(const item of links)for(const r of [item.a,item.b])if(r&&!anchors.some(x=>sameRect(x,r)))anchors.push(r);
+    const obstacles=[...anchors];for(const r of extra)if(r&&!obstacles.some(x=>sameRect(x,r)))obstacles.push(r);
+    const degree=new Map(anchors.map(r=>[r,0])),find=r=>anchors.find(x=>sameRect(x,r)),mark=r=>{const key=find(r);if(key)degree.set(key,1+(degree.get(key)||0))};
+    function connect(link){
+      if(!link.a||!link.b||sameRect(link.a,link.b))return false;
+      const opts={...(link.opts||{}),obstacles,scopeHeight:height};
+      if(link.a.el?.matches('.float'))opts.movingA=link.a.el;if(link.b.el?.matches('.float'))opts.movingB=link.b.el;
+      const route=makeRoute(link.a,link.b,width,serial++,opts);
+      if(!route)return false;
+      container.append(route);mark(link.a);mark(link.b);
+      if(route.moveEndpoints)motionRoutes.push({route,a:opts.movingA||null,b:opts.movingB||null,ax:link.a.l,ay:link.a.t,bx:link.b.l,by:link.b.t,last:null});
+      if(observer)observer.observe(route);else route.classList.add('route-visible');
+      const pulse=route.querySelector('.circuit-pulse');
+      if(pulse)pulse.addEventListener('animationiteration',event=>{
+        const seconds=parseFloat(getComputedStyle(pulse).animationDuration)||4;
+        const iteration=Math.round(event.elapsedTime/seconds),forward=(iteration%2===1)!==route.classList.contains('reverse');
+        queueEnergy(forward?link.b.el:link.a.el,route);
+      });
+      return true;
+    }
+    for(const link of links)connect(link);
+    // If a chosen path was blocked, try a nearby legal shape instead of leaving a loose pin.
+    for(const a of anchors){
+      if(degree.get(a)>0)continue;
+      const nearby=anchors.filter(b=>!sameRect(a,b)).sort((p,q)=>{
+        const dist=r=>Math.hypot((a.l+a.r-r.l-r.r)/2,(a.t+a.b-r.t-r.b)/2);
+        return dist(p)-dist(q);
+      });
+      for(const b of nearby)if(connect({a,b,opts:{count:1,local:container.classList.contains('circuit-local')}}))break;
+    }
+    container.dataset.circuitAnchorCount=String(anchors.length);
+    container.dataset.circuitConnectedCount=String(anchors.filter(a=>degree.get(a)>0).length);
+    container.dataset.circuitUnconnected=anchors.filter(a=>!degree.get(a)).map(a=>a.el?.id||a.el?.className||'shape').join(',');
   }
   function localCircuit(host,links){
     if(!host||!links.length)return;
@@ -508,7 +586,8 @@
     else localLayer.replaceChildren();
     const base=host.getBoundingClientRect(),width=base.width;
     const localLinks=links.map(([a,b,options])=>({a:box(a,base),b:box(b,base),opts:{local:true,...options}}));
-    mount(localLayer,localLinks,width,base.height);
+    const textAndMedia=[...host.querySelectorAll('.brand>span:not(.brand-mark),.app-id h3,.app-id p,.app-id .tag,.app-copy h4,.app-copy>p,details,.app-meta,.media-note,.video-frame,.game-feature,.gallery,.guide ol,.guide p')].map(el=>box(el,base)).filter(Boolean);
+    mount(localLayer,localLinks,width,base.height,textAndMedia);
   }
   function rebuild(){
     timer=0;serial=0;motionRoutes=[];const base=document.body.getBoundingClientRect(),w=Math.max(320,document.documentElement.clientWidth);
@@ -539,17 +618,17 @@
     else link(box(search,base),box(about,base),{count:4});
     observer?.disconnect();layer.replaceChildren();document.querySelectorAll('.circuit-local').forEach(el=>el.remove());
     if('IntersectionObserver'in window)observer=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle('route-visible',entry.isIntersecting)),{threshold:0});
-    mount(layer,g,w,Math.max(document.body.scrollHeight,base.height));
+    const outsideText=boxes('.hero-copy h1,.hero-copy>p,.hero-copy .eyebrow,.hero-note>span,.catalog-head h2,.catalog-head p,.catalog-head .eyebrow,.install-note,.footer');
+    mount(layer,g,w,Math.max(document.body.scrollHeight,base.height),outsideText);
     // Small nav shapes form a separate circuit under the glass, not across labels.
-    if(nav){const controls=[nav.querySelector('.brand'),...nav.querySelectorAll('nav a,nav button')].filter(Boolean);localCircuit(nav,controls.slice(1).map((el,i)=>[controls[i],el,{count:i?3:4}]))}
+    if(nav){const controls=[nav.querySelector('.brand-mark'),...nav.querySelectorAll('nav a,nav button')].filter(Boolean);localCircuit(nav,controls.slice(1).map((el,i)=>[controls[i],el,{count:i?3:4,top:i===0}]))}
     // Connect product icons, version chips, feature pills, metadata and download controls.
     for(const card of document.querySelectorAll('.app-card:not([hidden])')){
       const icon=card.querySelector('.app-icon'),version=card.querySelector('.version'),tags=[...card.querySelectorAll('.feature-tags span')],meta=card.querySelector('.app-meta'),download=card.querySelector('.download'),guide=card.querySelector('.guide'),pairs=[];
       if(icon&&version)pairs.push([icon,version,{top:true,count:4}]);
       if(tags.length){if(version)pairs.push([version,tags[0],{count:3,side:'r',enterTop:true,anchorA:'r'}]);for(let i=1;i<tags.length;i++)pairs.push([tags[i-1],tags[i],{count:i%2?3:4,directGap:true}])}
       if(guide&&tags.length)pairs.push([tags.at(-1),guide,{count:4,side:'r',anchorA:'r',anchorB:'r'}]);
-      if(meta&&(guide||tags.length||version))pairs.push([guide||tags.at(-1)||version,meta,{count:5,side:'r'}]);
-      if(meta&&download)pairs.push([meta,download,{count:3,side:'l'}]);
+      if(download&&(guide||tags.length||version))pairs.push([guide||tags.at(-1)||version,download,{count:4,side:'r',anchorA:'r',anchorB:'r'}]);
       localCircuit(card,pairs);
     }
   }

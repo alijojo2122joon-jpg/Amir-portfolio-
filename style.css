@@ -289,3 +289,17 @@ html.performance-lite .circuit-halo,html.performance-lite .secondary-pulse{displ
 
 /* The hero title is informational, not an input. Never paint a focus frame around it. */
 #hero-title:focus,#hero-title:focus-visible{outline:none!important;box-shadow:none!important}
+
+/* The travelling current reverses at the actual terminal. Its label glows 1s later. */
+.circuit-halo,.circuit-pulse{animation-direction:alternate}
+.circuit-route.reverse .circuit-halo,.circuit-route.reverse .circuit-pulse{animation-direction:alternate-reverse}
+.energy-travel{
+  color:transparent!important;-webkit-text-fill-color:transparent!important;
+  background-image:linear-gradient(106deg,var(--energy-ink,#e7f7ff) 0 36%,#24c9ee 41%,#b5fff6 47%,#fff 50% 52%,#78f4f6 56%,var(--energy-ink,#e7f7ff) 64% 100%)!important;
+  background-size:280% 100%!important;background-clip:text!important;-webkit-background-clip:text!important;
+  animation:energy-label-travel .85s cubic-bezier(.25,.12,.32,1) both!important;
+}
+@keyframes energy-label-travel{0%{background-position:100% center;filter:none}44%{filter:drop-shadow(0 0 4px #61edff)}100%{background-position:0% center;filter:none}}
+.energy-input,.energy-input::placeholder{animation:energy-placeholder .85s ease-out both!important}
+@keyframes energy-placeholder{0%,100%{text-shadow:none}45%{color:#e8ffff;text-shadow:0 0 6px #59e6ef}}
+@media(prefers-reduced-motion:reduce){.energy-travel,.energy-input,.energy-input::placeholder{animation:none!important;filter:none!important}}
