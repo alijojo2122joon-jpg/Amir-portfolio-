@@ -24,7 +24,7 @@
     link.addEventListener('click',async e=>{
       if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!window.fetch||!window.ReadableStream)return;
       if(ctr||document.querySelector('a[data-apk][aria-busy=true]')){e.preventDefault();return}
-      e.preventDefault();ctr=new AbortController();const signal=ctr.signal;link.setAttribute('aria-busy','true');box.hidden=false;bar.hidden=false;bar.value=0;cancel.hidden=false;status.textContent='Connecting…';
+      e.preventDefault();ctr=new AbortController();const signal=ctr.signal;link.setAttribute('aria-busy','true');document.documentElement.classList.add('download-priority');box.hidden=false;bar.hidden=false;bar.value=0;cancel.hidden=false;status.textContent='Connecting…';
       let received=0,writer=null,dir=null,temp=null,saveHandle=null,retries=0,lastPaint=0;
       const total=Number(link.dataset.size),parts=[],chunkSize=8*1024*1024,mb=n=>(n/1048576).toFixed(1);
       const progress=(force=false)=>{const now=performance.now();if(!force&&now-lastPaint<250)return;lastPaint=now;const pct=Math.min(99,Math.floor(received/total*100));bar.value=pct;status.textContent=pct+'% · '+mb(received)+' / '+mb(total)+' MB'};
@@ -82,7 +82,7 @@
         if(writer)try{await writer.abort()}catch(_){}
         if(dir&&temp)try{await dir.removeEntry(temp)}catch(_){}
         status.textContent=signal.aborted||err.name==='AbortError'?'Download cancelled.':(err.fatal?err.message:'Unable to save file. Try the browser download.');
-      }finally{ctr=null;cancel.hidden=true;link.removeAttribute('aria-busy')}
+      }finally{ctr=null;cancel.hidden=true;link.removeAttribute('aria-busy');document.documentElement.classList.remove('download-priority')}
     });
   });
 })();
@@ -356,16 +356,21 @@
   const NS='http://www.w3.org/2000/svg',pattern=[3,2,1],routeSeed=Math.random()*91;
   let observer=null,localVisibilityObserver=null,timer=0,resizeObserver=null,serial=0,motionRoutes=[],motionFrame=0,heroInView=true,lastMotion=0,lastLayout='',buildEpoch=0,idleJobs=[],idleScheduled=false;const visibleRoutes=new Set();let activeTurn=0;
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v)),pt=(x,y)=>({x,y});
-  function pauseDecoration(){
+  function criticalPause(){
     const root=document.documentElement;
-    return document.hidden||root.classList.contains('scroll-priority')||root.classList.contains('media-priority')||root.classList.contains('power-waiting');
+    return document.hidden||root.classList.contains('media-priority')||root.classList.contains('download-priority')||root.classList.contains('power-waiting');
   }
+  function pauseDecoration(){return criticalPause()||document.documentElement.classList.contains('scroll-priority')}
   function pulseBudget(){
     const root=document.documentElement,visible=[...visibleRoutes].filter(r=>r.isConnected);
-    const max=root.classList.contains('performance-lite')?3:innerWidth<800?5:9;
+    // Only visible moving lights consume compositor resources. Static wires are never repainted.
+    const scrolling=root.classList.contains('scroll-priority');
+    const max=criticalPause()||matchMedia('(prefers-reduced-motion: reduce)').matches?0:scrolling?2:root.classList.contains('performance-lite')?2:innerWidth<801?3:7;
     const offset=visible.length?activeTurn%visible.length:0;
-    const active=new Set(visible.slice(offset).concat(visible.slice(0,offset)).slice(0,max));
-    for(const r of visible)r.classList.toggle('route-visible',active.has(r));
+    let candidates=visible.slice(offset).concat(visible.slice(0,offset));
+    if(scrolling)candidates=candidates.filter(r=>r.classList.contains('composite-route')).sort((a,b)=>Number(b.classList.contains('route-visible'))-Number(a.classList.contains('route-visible')));
+    const active=new Set(candidates.slice(0,max));
+    for(const r of visible){const on=active.has(r);r.classList.toggle('route-visible',on);r.setPulseActive?.(on)}
   }
   function enqueue(job,priority=0){idleJobs.push({job,priority,epoch:buildEpoch})}
   function pump(){
@@ -373,7 +378,7 @@
     idleScheduled=true;
     const run=deadline=>{
       idleScheduled=false;
-      if(pauseDecoration()){setTimeout(pump,150);return}
+      if(pauseDecoration()){idleScheduled=true;setTimeout(()=>{idleScheduled=false;pump()},150);return}
       // Every route is a separate small work item. Yield to touch/paint between items.
       const started=performance.now();let n=0;
       while(idleJobs.length&&n<2&&(n===0||performance.now()-started<5)&&(n===0||deadline.timeRemaining()>2)){
@@ -531,6 +536,58 @@
     p[0]=snapPin(p[0],points[0],a);p[p.length-1]=snapPin(p.at(-1),points.at(-1),b);return p;
   }
   function shiftBox(r,d){return {...r,l:r.l+d.x,r:r.r+d.x,t:r.t+d.y,b:r.b+d.y}}
+  // Convert the exact chamfered wire centreline to distance-weighted transform
+  // keyframes. The browser animates a tiny HTML light on the compositor rather
+  // than re-rasterising a tall SVG stroke-dashoffset and glow every frame.
+  function lightFrames(points){
+    const p=clean(points),q=[p[0]];
+    for(let i=1;i<p.length-1;i++){
+      const a=p[i-1],b=p[i],c=p[i+1],l1=Math.hypot(a.x-b.x,a.y-b.y),l2=Math.hypot(c.x-b.x,c.y-b.y),k=Math.min(7,l1*.35,l2*.35);
+      q.push(pt(b.x+(a.x-b.x)*k/l1,b.y+(a.y-b.y)*k/l1),pt(b.x+(c.x-b.x)*k/l2,b.y+(c.y-b.y)*k/l2));
+    }
+    q.push(p.at(-1));const coords=clean(q),dist=[0];
+    for(let i=1;i<coords.length;i++)dist.push(dist[i-1]+Math.hypot(coords[i].x-coords[i-1].x,coords[i].y-coords[i-1].y));
+    const length=dist.at(-1);if(length<.5)return [];
+    // Preserve exact linear speed along each straight/chamfered segment.
+    // Coincident keyframes rotate the short, symmetric streak at each corner.
+    const frames=[];
+    for(let i=1;i<coords.length;i++){
+      const a=coords[i-1],b=coords[i],angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+      for(const [v,offset] of [[a,dist[i-1]/length],[b,dist[i]/length]])frames.push({offset,transform:'translate3d('+v.x.toFixed(3)+'px,'+v.y.toFixed(3)+'px,0) rotate('+angle.toFixed(3)+'deg)'});
+    }
+    return frames;
+  }
+  function compositeRoute(svg,path,index,opts){
+    if(!Element.prototype.animate)return svg;
+    const frames=lightFrames(path);if(frames.length<2)return svg;
+    const wrap=document.createElement('div'),light=document.createElement('span');
+    wrap.className=svg.getAttribute('class')+' composite-route';wrap.setAttribute('aria-hidden','true');
+    wrap.style.cssText=svg.style.cssText;wrap.style.width=svg.getAttribute('width')+'px';wrap.style.height=svg.getAttribute('height')+'px';
+    svg.removeAttribute('class');svg.removeAttribute('style');svg.classList.add('circuit-static');
+    svg.querySelectorAll('.circuit-halo,.circuit-pulse').forEach(el=>el.remove());
+    light.className='circuit-light';wrap.append(svg,light);
+    const duration=(opts.local?3.15+index%4*.42:3.8+index%4*.72)*1000,reverse=index%2===1;
+    const anim=light.animate(frames,{duration,iterations:Infinity,direction:reverse?'alternate-reverse':'alternate',easing:'linear',fill:'both'});
+    anim.pause();anim.currentTime=(index*730+(routeSeed%1)*1000)%duration;
+    let active=false,timer=0,lastArrival=-1;
+    const arm=()=>{
+      clearTimeout(timer);if(!active)return;
+      const time=Number(anim.currentTime)||0,next=Math.floor(time/duration)+1;
+      timer=setTimeout(()=>{
+        if(!active||!wrap.isConnected)return;
+        const now=Number(anim.currentTime)||0,completed=Math.floor((now+.5)/duration);
+        if(completed<next){arm();return}
+        if(completed!==lastArrival){lastArrival=completed;wrap.onPulseArrival?.((completed%2===1)!==reverse)}
+        arm();
+      },Math.max(5,next*duration-time+1));
+    };
+    wrap.setPulseActive=on=>{
+      if(on===active)return;active=on;clearTimeout(timer);
+      if(on){anim.play();arm()}else anim.pause();
+    };
+    wrap.disposePulse=()=>{active=false;clearTimeout(timer);anim.cancel()};
+    return wrap;
+  }
   function makeRoute(a,b,width,index,opts={}){
     const requested=opts.count||0;
     let count=requested?({1:1,2:2,3:1,4:2,5:2,6:3,7:3}[requested]||2):pattern[index%pattern.length];
@@ -546,7 +603,7 @@
       g=null;
     }
     if(!g||!tracks.length||count<1)return null;
-    const moving=!!(opts.movingA||opts.movingB),pad=moving?17:7;
+    const moving=!!(opts.movingA||opts.movingB)&&!matchMedia('(max-width:800px)').matches,pad=moving?17:7;
     const all=tracks.flat().concat(g.branch||[]),x=Math.max(0,Math.floor(Math.min(...all.map(v=>v.x))-pad)),y=Math.max(0,Math.floor(Math.min(...all.map(v=>v.y))-pad));
     const w=Math.max(10,Math.min(width-x+4,Math.ceil(Math.max(...all.map(v=>v.x))+pad-x))),h=Math.max(10,Math.ceil(Math.max(...all.map(v=>v.y))+pad-y));
     const local=p=>pt(p.x-x,p.y-y),paths=tracks.map(p=>p.map(local)),svg=document.createElementNS(NS,'svg');
@@ -592,7 +649,7 @@
         pulseNodes.forEach((node,i)=>node.setAttribute('d',chamfer(updated[i<2?active:alt])));
       };
     }
-    return svg;
+    return moving?svg:compositeRoute(svg,paths[active],index,opts);
   }
   // A pulse ends at a shape. One second later, wash light over that shape's own label.
   const energyTimers=new WeakMap(),lastEnergy=new WeakMap();
@@ -616,8 +673,8 @@
   // Instant glow on arrival. A fixed prepared text node avoids adding nested chips mid-animation.
   let activeEnergy=0;
   function queueEnergy(shape,route){
-    if(!shape||pauseDecoration()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    const maxEnergy=document.documentElement.classList.contains('performance-lite')?1:innerWidth<800?2:3;
+    if(!shape||criticalPause()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const maxEnergy=document.documentElement.classList.contains('scroll-priority')||document.documentElement.classList.contains('performance-lite')?1:innerWidth<800?2:3;
     if(!route.isConnected||!shape.isConnected||activeEnergy>=maxEnergy)return;
     if(performance.now()-(lastEnergy.get(shape)||-1e9)<2200)return;
     const r=shape.getBoundingClientRect();if(r.bottom<=0||r.top>=innerHeight)return;
@@ -645,6 +702,7 @@
       container.append(route);mark(link.a);mark(link.b);
       if(route.moveEndpoints)motionRoutes.push({route,a:opts.movingA||null,b:opts.movingB||null,ax:link.a.l,ay:link.a.t,bx:link.b.l,by:link.b.t,last:null});
       if(observer)observer.observe(route);else{route.classList.add('route-in-view');visibleRoutes.add(route);pulseBudget()}
+      route.onPulseArrival=forward=>queueEnergy(forward?link.b.el:link.a.el,route);
       const pulse=route.querySelector('.circuit-pulse');
       if(pulse)pulse.addEventListener('animationiteration',event=>{
         const seconds=parseFloat(getComputedStyle(pulse).animationDuration)||4;
@@ -716,9 +774,9 @@
       else link(box(search,base)||box(hero,base),cards[0],{count:7,side:'r'});
       for(let i=1;i<cards.length;i++)link(cards[i-1],cards[i],{count:i%2?5:7});link(cards.at(-1),box(about,base),{count:5,side:'l'})}
     else link(box(search,base),box(about,base),{count:4});
-    observer?.disconnect();layer.replaceChildren();document.querySelectorAll('.circuit-local').forEach(el=>el.remove());
+    observer?.disconnect();document.querySelectorAll('.circuit-route').forEach(el=>el.disposePulse?.());layer.replaceChildren();document.querySelectorAll('.circuit-local').forEach(el=>el.remove());
     if('IntersectionObserver'in window)observer=new IntersectionObserver(entries=>{
-      for(const entry of entries){entry.target.classList.toggle('route-in-view',entry.isIntersecting);if(entry.isIntersecting)visibleRoutes.add(entry.target);else{visibleRoutes.delete(entry.target);entry.target.classList.remove('route-visible')}}
+      for(const entry of entries){entry.target.classList.toggle('route-in-view',entry.isIntersecting);if(entry.isIntersecting)visibleRoutes.add(entry.target);else{visibleRoutes.delete(entry.target);entry.target.classList.remove('route-visible');entry.target.setPulseActive?.(false)}}
       pulseBudget();
     },{threshold:0});
     const outsideText=boxes('.hero-copy h1,.hero-copy>p,.hero-copy .eyebrow,.hero-note>span,.catalog-head h2,.catalog-head p,.catalog-head .eyebrow,.install-note,.footer');
@@ -749,7 +807,7 @@
   function schedule(){clearTimeout(timer);timer=setTimeout(rebuild,260)}
   function motionAllowed(){
     const root=document.documentElement;
-    return heroInView&&!document.hidden&&!root.classList.contains('power-waiting')&&!root.classList.contains('scroll-priority')&&!root.classList.contains('media-priority')&&!root.classList.contains('performance-lite')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return !matchMedia('(max-width:800px)').matches&&heroInView&&!document.hidden&&!root.classList.contains('power-waiting')&&!root.classList.contains('scroll-priority')&&!root.classList.contains('media-priority')&&!root.classList.contains('performance-lite')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   function trackMotion(now){
     motionFrame=0;if(!motionAllowed())return;if(now-lastMotion<70){motionFrame=requestAnimationFrame(trackMotion);return}lastMotion=now;
@@ -767,12 +825,12 @@
   }
   function syncMotion(){if(motionAllowed()){if(!motionFrame)motionFrame=requestAnimationFrame(trackMotion)}else if(motionFrame){cancelAnimationFrame(motionFrame);motionFrame=0}}
   setTimeout(rebuild,60);document.addEventListener('econogreen-power-on',()=>{lastLayout='';schedule();syncMotion()},{once:true});
-  window.addEventListener('resize',schedule,{passive:true});window.addEventListener('load',schedule,{once:true});
+  let layoutWidth=document.documentElement.clientWidth;window.addEventListener('resize',()=>{const w=document.documentElement.clientWidth;if(Math.abs(w-layoutWidth)>1){layoutWidth=w;schedule();syncMotion()}},{passive:true});window.addEventListener('load',schedule,{once:true});
   setInterval(()=>{if(!pauseDecoration()&&visibleRoutes.size>(innerWidth<800?5:9)){activeTurn+=3;pulseBudget()}},6500);
   if('ResizeObserver'in window){resizeObserver=new ResizeObserver(schedule);for(const el of document.querySelectorAll('.nav,.hero,.hero-image,.catalog,.app-card,.about'))resizeObserver.observe(el)}
   if('IntersectionObserver'in window){const hero=document.querySelector('.hero');if(hero)new IntersectionObserver(entries=>{heroInView=entries[0].isIntersecting;syncMotion()},{threshold:0}).observe(hero)}
-  if('MutationObserver'in window)new MutationObserver(syncMotion).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
-  document.addEventListener('visibilitychange',()=>{syncMotion();if(!document.hidden)schedule()});syncMotion();
+  if('MutationObserver'in window)new MutationObserver(()=>{syncMotion();pulseBudget()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',()=>{syncMotion();pulseBudget();if(!document.hidden)schedule()});syncMotion();
   document.fonts?.ready.then(schedule).catch(()=>{});
 })();
 /* User-provided music: starts only after a trusted interaction; optionally mute it.
