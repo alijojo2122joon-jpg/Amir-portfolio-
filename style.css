@@ -46,7 +46,6 @@ html{overflow-x:hidden}body{overflow-x:clip}.game-feature{margin:0;overflow:hidd
 .sound-toggle{display:grid;place-items:center;flex:0 0 auto;width:34px;height:34px;border-radius:12px;border:1px solid #c4d8ff35;background:#25304c9a;color:#a7d8ea;cursor:pointer;padding:6px}
 .sound-toggle:hover{background:#5763836b;color:#f2ffff}.sound-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.sound-slash{display:none}.sound-toggle[aria-pressed=false] .sound-slash{display:block}
 @media(max-width:360px){.nav nav{gap:2px}.sound-toggle{width:28px;height:28px;padding:4px}.sound-toggle svg{width:16px;height:16px}}
-@media(prefers-reduced-motion:reduce){.sound-toggle{display:none}}
 
 /* Smooth movement of the global code texture, synchronized with display refresh. */
 .paper-flow{animation:paper-code-stream 2.2s linear infinite;animation-play-state:paused;transform-box:fill-box}
@@ -183,8 +182,8 @@ html.scroll-priority .float .fluid-contour path{animation-play-state:paused!impo
    One layer on phones and in low-power mode. No particles, canvas, or new downloads. */
 .winter-snowfall{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
 .winter-snowfall::before,.winter-snowfall::after{content:"";position:absolute;left:0;right:0;bottom:0;pointer-events:none;background-repeat:repeat}
-.winter-snowfall::before{top:-240px;background-size:240px 240px;background-image:radial-gradient(circle at 31px 35px,#edfaffc0 0 1.2px,transparent 2px),radial-gradient(circle at 167px 68px,#d0edff9c 0 1px,transparent 1.8px),radial-gradient(circle at 89px 149px,#eef9ffab 0 1.5px,transparent 2.3px),radial-gradient(circle at 213px 207px,#e2f6ff9e 0 1px,transparent 1.9px),radial-gradient(circle at 48px 219px,#d9f9ff9c 0 .85px,transparent 1.7px);opacity:.7;animation:quiet-falling-snow 27s linear infinite}
-.winter-snowfall::after{top:-320px;background-size:320px 320px;background-image:radial-gradient(circle at 45px 89px,#fff9 0 1.7px,transparent 2.7px),radial-gradient(circle at 219px 41px,#b5dfff9e 0 1.2px,transparent 2px),radial-gradient(circle at 143px 227px,#edfaffaa 0 1.45px,transparent 2.5px);opacity:.42;animation:quiet-distant-snow 39s linear infinite}
+.winter-snowfall::before{top:-240px;background-size:240px 240px;background-image:radial-gradient(circle at 31px 35px,#edfaffc0 0 1.2px,transparent 2px),radial-gradient(circle at 167px 68px,#d0edff9c 0 1px,transparent 1.8px),radial-gradient(circle at 89px 149px,#eef9ffab 0 1.5px,transparent 2.3px),radial-gradient(circle at 213px 207px,#e2f6ff9e 0 1px,transparent 1.9px),radial-gradient(circle at 48px 219px,#d9f9ff9c 0 .85px,transparent 1.7px);opacity:.7;animation:quiet-falling-snow 21s linear infinite}
+.winter-snowfall::after{top:-320px;background-size:320px 320px;background-image:radial-gradient(circle at 45px 89px,#fff9 0 1.7px,transparent 2.7px),radial-gradient(circle at 219px 41px,#b5dfff9e 0 1.2px,transparent 2px),radial-gradient(circle at 143px 227px,#edfaffaa 0 1.45px,transparent 2.5px);opacity:.42;animation:quiet-distant-snow 31s linear infinite}
 @keyframes quiet-falling-snow{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,240px,0)}}
 @keyframes quiet-distant-snow{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,320px,0)}}
 html.scroll-priority .winter-snowfall::before,html.scroll-priority .winter-snowfall::after,html.media-priority .winter-snowfall::before,html.media-priority .winter-snowfall::after,html.document-hidden .winter-snowfall::before,html.document-hidden .winter-snowfall::after{animation-play-state:paused!important}
@@ -192,3 +191,12 @@ html.performance-lite .winter-snowfall::after{display:none}
 html.media-priority .hero::before,html.media-priority .hero-sweep,html.media-priority .hero h1 span,html.media-priority .hero h1 em,html.media-priority .float,html.media-priority .float .fluid-contour path{animation-play-state:paused!important}
 @media(max-width:800px){.winter-snowfall::after{display:none}}
 @media(prefers-reduced-motion:reduce){.winter-snowfall::before,.winter-snowfall::after{animation:none!important;opacity:.18}.winter-snowfall::after{display:none!important}}
+
+.circuit{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1;contain:strict}
+.circuit path{fill:none;stroke:#97dfff38;stroke-width:1}
+.circuit i{position:absolute;left:0;top:0;width:36px;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,#67eaff,#fff);box-shadow:0 0 6px #56deff,0 0 14px #41affe;animation:signal 5s linear infinite}
+.circuit i:nth-child(odd){filter:hue-rotate(58deg);animation-direction:reverse}
+@keyframes signal{0%{offset-distance:0%;opacity:0}12%,77%{opacity:.9}95%,100%{offset-distance:100%;opacity:0}}
+:is(.scroll-priority,.media-priority) .circuit i{animation-play-state:paused}
+.performance-lite .circuit i:nth-child(odd){display:none}
+@media(prefers-reduced-motion:reduce){.circuit i{display:none}}

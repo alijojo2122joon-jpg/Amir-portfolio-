@@ -32,16 +32,16 @@
    The page's native scrolling is untouched; all input listeners are passive. */
 (()=>{
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  if(reduced.matches)return;
+
   
-  // A tiny procedural paper-rip sound: no MP3, downloads or background audio.
+  // The music file is attenuated offline for mobile browsers.
   const soundButton=document.getElementById('paper-sound-toggle');
   let soundOn=true, audioCtx=null, ripBuffer=null, activeRip=null;
   try{soundOn=localStorage.getItem('econogreen-paper-sound')!=='off'}catch(_){}
   function soundUI(){
     if(!soundButton)return;
     soundButton.setAttribute('aria-pressed',String(soundOn));
-    soundButton.setAttribute('title',soundOn?'Paper sound on (tap to mute)':'Paper sound off (tap to enable)');
+    soundButton.setAttribute('title',soundOn?'Music and paper sound on (tap to mute)':'Music and paper sound off (tap to enable)');
   }
   function unlockSound(){
     if(!soundOn||reduced.matches)return;
@@ -85,6 +85,34 @@
     try{localStorage.setItem('econogreen-paper-sound',soundOn?'on':'off')}catch(_){}
     soundUI();if(soundOn)unlockSound();else if(activeRip){try{activeRip.stop()}catch(_){}}
   });
+  const music=new Audio();
+  music.preload='none';
+  music.loop=true;
+  const promos=[...document.querySelectorAll('video')];
+  let interacted=false;
+  function syncMusic(){
+    if(!interacted || !soundOn || document.hidden || promos.some(v=>!v.paused&&!v.ended)){
+      music.pause();
+      return;
+    }
+    if(!music.src)music.src='media/winter.m4a';
+    if(music.paused)music.play().catch(()=>{ /* Retry on the next user gesture. */ });
+  }
+  function activate(e){
+    if(!e.isTrusted)return;
+    interacted=true;
+    if(e.target.closest?.('video'))return;
+    syncMusic();
+  }
+  document.addEventListener('click',activate);
+  document.addEventListener('keydown',e=>{
+    if(!e.repeat && !e.target.closest?.('button,input') && ['Enter',' '].includes(e.key))activate(e);
+  });
+  for(const v of promos)for(const event of ['play','pause','ended','emptied'])v.addEventListener(event,syncMusic);
+  document.addEventListener('visibilitychange',syncMusic);
+  window.addEventListener('pagehide',()=>music.pause());
+  window.addEventListener('pageshow',syncMusic);
+  if(reduced.matches)return;
   document.addEventListener('pointerdown',unlockSound,{passive:true});
   document.addEventListener('touchstart',unlockSound,{passive:true});
 
@@ -288,4 +316,43 @@
   function mediaBudget(){root.classList.toggle('media-priority',videos.some(v=>!v.paused&&!v.ended))}
   for(const v of videos)for(const type of ['play','pause','ended','emptied'])v.addEventListener(type,mediaBudget);
   document.addEventListener('visibilitychange',()=>root.classList.toggle('document-hidden',document.hidden));
+})();
+
+// Route the background through the gutters when cards move or resize.
+(()=>{
+  const layer=document.createElement('div');
+  layer.className='circuit';
+  layer.setAttribute('aria-hidden','true');
+  document.body.prepend(layer);
+  const nodes=[...document.querySelectorAll('.brand,.primary,.hero-image,.float,.search,.chip,.app-card,.about')];
+  function layout(){
+    const w=document.body.clientWidth;
+    const origin=document.body.getBoundingClientRect();
+    const boxes=nodes.map(el=>el.getBoundingClientRect()).filter(b=>b.width);
+    const paths=[];
+    for(const side of [0,1]){
+      const x=side?w-Math.max(7,(w-1200)*.23):Math.max(7,(w-1200)*.23);
+      const points=boxes.filter(b=>Number(b.left+b.width/2>w/2)===side||b.width>w*.69)
+        .map(b=>[Math.round((side?b.right:b.left)-origin.left),Math.round(b.top-origin.top+b.height*.38)])
+        .sort((a,b)=>a[1]-b[1]);
+      let prev;
+      for(const [edge,y] of points){
+        const bend=Math.min(18,Math.floor(Math.abs(edge-x)/2));
+        const corner=x+(side?-bend:bend);
+        if(prev && y-prev.y>prev.bend+bend+8)
+          paths.push('M'+prev.edge+' '+prev.y+' H'+prev.corner+' L'+x+' '+(prev.y+prev.bend)+' V'+(y-bend)+' L'+corner+' '+y+' H'+edge);
+        prev={edge,y,bend,corner};
+      }
+    }
+    layer.innerHTML='<svg width="100%" height="100%">'+paths.map(d=>'<path d="'+d+'"/>').join('')+'</svg>';
+    paths.forEach((d,i)=>{
+      const beam=document.createElement('i');
+      beam.style.offsetPath='path("'+d+'")';
+      beam.style.animationDelay=-(i*.83)+'s';
+      beam.style.animationDuration=(4+i%4)+'s';
+      layer.append(beam);
+    });
+  }
+  const observer=new ResizeObserver(layout);
+  for(const el of [document.body,...nodes])observer.observe(el);
 })();
