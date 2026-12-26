@@ -336,6 +336,63 @@
     result[result.length-1]=pt(result.at(-1).x-(d.y-c.y)/l2*extra,result.at(-1).y+(d.x-c.x)/l2*extra);
     return result;
   }
+  // Circuit routes must remain in the gutters; a filled shape is an obstacle.
+  const sameRect=(a,b)=>Math.abs(a.l-b.l)<.6&&Math.abs(a.r-b.r)<.6&&Math.abs(a.t-b.t)<.6&&Math.abs(a.b-b.b)<.6;
+  function segmentHits(a,b,r,pad){
+    const l=r.l-pad,q=r.r+pad,t=r.t-pad,z=r.b+pad;if(l>=q||t>=z)return false;
+    let u0=0,u1=1;const dx=b.x-a.x,dy=b.y-a.y;
+    for(const [p,d,lo,hi] of [[a.x,dx,l,q],[a.y,dy,t,z]]){
+      if(Math.abs(d)<.00001){if(p<=lo||p>=hi)return false;continue}
+      let f=(lo-p)/d,g=(hi-p)/d;if(f>g)[f,g]=[g,f];u0=Math.max(u0,f);u1=Math.min(u1,g);if(u1<=u0+1e-6)return false;
+    }
+    return u1>Math.max(0,u0)+1e-6&&u0<1;
+  }
+  function clearRoute(points,a,b,obstacles,breadth=0){
+    const p=clean(points);
+    if(p.length<2)return false;
+    for(const rect of obstacles){
+      const own=sameRect(rect,a)||sameRect(rect,b);
+      // An edge contact is allowed; crossing the interior of any shape isn't.
+      const pad=own?-.6:breadth+1.8;
+      for(let i=1;i<p.length;i++)if(segmentHits(p[i-1],p[i],rect,pad))return false;
+    }
+    return true;
+  }
+  function sidePin(r,side,breadth){
+    const margin=Math.min(Math.max(3,breadth*1.4+2),side==='l'||side==='r'?r.h/2:r.w/2);
+    const x=clamp(r.l+r.w*.5,r.l+margin,r.r-margin),y=clamp(r.t+r.h*.5,r.t+margin,r.b-margin);
+    return side==='l'?pt(r.l,y):side==='r'?pt(r.r,y):side==='t'?pt(x,r.t):pt(x,r.b);
+  }
+  function leadFrom(pin,side,lead){
+    return pt(pin.x+(side==='r'?lead:side==='l'?-lead:0),pin.y+(side==='b'?lead:side==='t'?-lead:0));
+  }
+  function routeAround(a,b,w,index,opts,initial){
+    const obstacles=opts.obstacles||[a,b],breadth=opts.breadth;
+    if(clearRoute(initial.points,a,b,obstacles,breadth))return {...initial,branch:null};
+    const lead=Math.max(5,breadth+4),limit=Math.max(2,breadth+1),maxY=opts.scopeHeight||1e7;
+    const sideOrder=['r','l','t','b'];
+    const as=opts.anchorA?[opts.anchorA,...sideOrder.filter(s=>s!==opts.anchorA)]:sideOrder;
+    const bs=opts.enterTop||opts.anchorB==='t'?['t','r','l','b']:opts.anchorB?[opts.anchorB,...sideOrder.filter(s=>s!==opts.anchorB)]:['t','b','r','l'];
+    const relevant=obstacles.filter(r=>r.b>=Math.min(a.t,b.t)-45&&r.t<=Math.max(a.b,b.b)+45);
+    const xs=[limit,w-limit,(a.l+b.r)/2,Math.min(a.l,b.l)-lead,Math.max(a.r,b.r)+lead,...relevant.flatMap(r=>[r.l-lead,r.r+lead])].map(v=>clamp(v,limit,w-limit));
+    const ys=[Math.max(limit,Math.min(a.t,b.t)-lead),(a.b+b.t)/2,Math.max(a.b,b.b)+lead,...relevant.flatMap(r=>[r.t-lead,r.b+lead])].map(v=>clamp(v,limit,maxY-limit));
+    let best=null,score=Infinity;
+    const choose=(p,sa,sb)=>{
+      p=clean(p);
+      if(p.some(v=>v.x<0||v.x>w||v.y<0||v.y>maxY))return;
+      let cost=0;for(let i=1;i<p.length;i++)cost+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);
+      cost+=p.length*7+(opts.enterTop&&sb!=='t'?35:0)+(opts.anchorA&&sa!==opts.anchorA?20:0);
+      if(cost>=score||!clearRoute(p,a,b,obstacles,breadth))return;
+      best={points:p,branch:null};score=cost;
+    };
+    for(const sa of as)for(const sb of bs){
+      const pa=sidePin(a,sa,breadth),pb=sidePin(b,sb,breadth),la=leadFrom(pa,sa,lead),lb=leadFrom(pb,sb,lead);
+      choose([pa,la,pt(lb.x,la.y),lb,pb],sa,sb);choose([pa,la,pt(la.x,lb.y),lb,pb],sa,sb);
+      for(const rail of xs)choose([pa,la,pt(rail,la.y),pt(rail,lb.y),lb,pb],sa,sb);
+      for(const rail of ys)choose([pa,la,pt(la.x,rail),pt(lb.x,rail),lb,pb],sa,sb);
+    }
+    return best;
+  }
   function geometry(a,b,w,index,opts){
     const gapY=Math.min(a.b,b.b)-Math.max(a.t,b.t),breadth=opts.breadth;
     if(opts.directGap&&b.t>=a.b-1){
@@ -345,6 +402,10 @@
       const tx=b.w<=a.w?b.l+b.w*.5:clamp(sx,b.l+margin,b.r-margin);
       const mid=(a.b+b.t)/2;
       return {points:[pt(sx,a.b),pt(sx,mid),pt(tx,mid),pt(tx,b.t)],branch:null};
+    }
+    if(opts.enterTop){
+      const side=opts.anchorA||'r',source=sidePin(a,side,breadth),tx=b.l+b.w*.5,clearance=Math.max(8,breadth+5),rail=side==='r'?Math.min(w-3,a.r+clearance):Math.max(3,a.l-clearance),ry=Math.max(3,b.t-clearance);
+      return {points:[source,pt(rail,source.y),pt(rail,ry),pt(tx,ry),pt(tx,b.t)],branch:null};
     }
     if(opts.top){
       const x1=a.l+a.w*.53,x2=b.l+b.w*.48,rail=Math.max(breadth+2,Math.min(a.t,b.t)-Math.max(7,breadth+2));
@@ -360,18 +421,28 @@
     }
     const down=b.t>=a.t,side=(opts.side||(Math.sin(index*19.73+routeSeed)>0||gapY>0?'r':'l')),margin=Math.max(5,breadth+2);
     const rail=side==='r'?clamp(Math.max(a.r,b.r)+Math.max(10,breadth+2),margin,w-margin):clamp(Math.min(a.l,b.l)-Math.max(10,breadth+2),margin,w-margin);
-    const ay=gapY>0?clamp((b.t+b.b)/2,a.t+4,a.b-4):down?a.b-Math.min(29,a.h*.25):a.t+Math.min(29,a.h*.25);
-    const by=gapY>0?(b.t+b.b)/2:down?b.t+Math.min(28,b.h*.25):b.b-Math.min(28,b.h*.25);
+    const pinMargin=r=>Math.min(r.h/2,Math.max(5,breadth*1.4+3));
+    const ay=a.h<65?a.t+a.h/2:clamp(gapY>0?(b.t+b.b)/2:down?a.b-Math.min(29,a.h*.25):a.t+Math.min(29,a.h*.25),a.t+pinMargin(a),a.b-pinMargin(a));
+    const by=b.h<65?b.t+b.h/2:clamp(gapY>0?(a.t+a.b)/2:down?b.t+Math.min(28,b.h*.25):b.b-Math.min(28,b.h*.25),b.t+pinMargin(b),b.b-pinMargin(b));
     const ax=a[side],bx=b[side],dir=side==='r'?-1:1,mid=(ay+by)/2;
     return {points:[pt(ax,ay),pt(rail,ay),pt(rail,by),pt(bx,by)],
       branch:!opts.local&&Math.abs(ay-by)>105?[pt(rail,mid),pt(rail+dir*5,mid+7),pt(rail+dir*12,mid+7)]:null};
   }
   function makeRoute(a,b,width,index,opts={}){
     const requested=opts.count||0;
-    const count=requested?({1:1,2:2,3:1,4:2,5:2,6:3,7:3}[requested]||2):pattern[index%pattern.length];
-    const spacing=opts.local?4.6:(width<700?5.8:8),breadth=(count-1)*spacing/2;
-    const g=geometry(a,b,width,index,{...opts,breadth}),tracks=Array.from({length:count},(_,i)=>separatedTrack(g.points,(i-(count-1)/2)*spacing)).filter(p=>p.length>1);
-    if(!tracks.length)return null;
+    let count=requested?({1:1,2:2,3:1,4:2,5:2,6:3,7:3}[requested]||2):pattern[index%pattern.length];
+    const spacing=opts.local?4.6:(width<700?5.8:8);
+    let g=null,tracks=[];
+    // Prefer the requested bundle count; use fewer wires rather than draw over an adjacent pill.
+    for(;count>=1;count--){
+      const breadth=(count-1)*spacing/2,settings={...opts,breadth};
+      g=routeAround(a,b,width,index,settings,geometry(a,b,width,index,settings));
+      if(!g)continue;
+      tracks=Array.from({length:count},(_,i)=>separatedTrack(g.points,(i-(count-1)/2)*spacing)).filter(p=>p.length>1);
+      if(tracks.length===count&&tracks.every(p=>clearRoute(p,a,b,opts.obstacles||[a,b],0)))break;
+      g=null;
+    }
+    if(!g||!tracks.length||count<1)return null;
     const moving=!!(opts.movingA||opts.movingB),pad=moving?17:7;
     const all=tracks.flat().concat(g.branch||[]),x=Math.max(0,Math.floor(Math.min(...all.map(v=>v.x))-pad)),y=Math.max(0,Math.floor(Math.min(...all.map(v=>v.y))-pad));
     const w=Math.max(10,Math.min(width-x+4,Math.ceil(Math.max(...all.map(v=>v.x))+pad-x))),h=Math.max(10,Math.ceil(Math.max(...all.map(v=>v.y))+pad-y));
@@ -420,10 +491,11 @@
     }
     return svg;
   }
-  function mount(container,links,width){
+  function mount(container,links,width,height){
+    const obstacles=[];for(const item of links)for(const r of [item.a,item.b])if(r&&!obstacles.some(x=>sameRect(x,r)))obstacles.push(r);
     for(const link of links){
       if(!link.a||!link.b)continue;
-      const route=makeRoute(link.a,link.b,width,serial++,link.opts||{});
+      const route=makeRoute(link.a,link.b,width,serial++,{...(link.opts||{}),obstacles,scopeHeight:height});
       if(!route)continue;container.append(route);
       if(route.moveEndpoints)motionRoutes.push({route,a:link.opts.movingA||null,b:link.opts.movingB||null,ax:link.a.l,ay:link.a.t,bx:link.b.l,by:link.b.t,last:null});
       if(observer)observer.observe(route);else route.classList.add('route-visible');
@@ -436,7 +508,7 @@
     else localLayer.replaceChildren();
     const base=host.getBoundingClientRect(),width=base.width;
     const localLinks=links.map(([a,b,options])=>({a:box(a,base),b:box(b,base),opts:{local:true,...options}}));
-    mount(localLayer,localLinks,width);
+    mount(localLayer,localLinks,width,base.height);
   }
   function rebuild(){
     timer=0;serial=0;motionRoutes=[];const base=document.body.getBoundingClientRect(),w=Math.max(320,document.documentElement.clientWidth);
@@ -446,9 +518,12 @@
     const g=[];
     const link=(a,b,opts={})=>{if(a&&b)g.push({a,b,opts})};
     link(box(nav,base),box(cta,base),{count:7,side:'l'});
-    if(music){link(box(cta,base),box(music,base),{count:3});link(box(music,base),box(hero,base),{count:6,side:'r'})}
+    if(music){link(box(cta,base),box(music,base),{count:3});link(box(music,base),box(hero,base),{count:3,side:'l',enterTop:true,anchorA:'l'})}
     else link(box(cta,base),box(hero,base),{count:5});
-    floats.forEach((f,i)=>link(box(hero,base),f.box,{count:i?4:7,side:'r',movingB:f.el}));
+    floats.forEach((f,i)=>{
+      if(i===0&&music)link(box(music,base),f.box,{count:7,side:'r',anchorA:'r',anchorB:'r',movingB:f.el});
+      else link(box(hero,base),f.box,{count:4,side:'r',anchorA:'r',anchorB:'r',movingB:f.el});
+    });
     if(floats.length>1)link(floats[0].box,floats[1].box,{count:6,side:'r',movingA:floats[0].el,movingB:floats[1].el});
 
     link(box(hero,base),box(search,base),{count:7,side:'l'});
@@ -464,15 +539,15 @@
     else link(box(search,base),box(about,base),{count:4});
     observer?.disconnect();layer.replaceChildren();document.querySelectorAll('.circuit-local').forEach(el=>el.remove());
     if('IntersectionObserver'in window)observer=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle('route-visible',entry.isIntersecting)),{threshold:0});
-    mount(layer,g,w);
+    mount(layer,g,w,Math.max(document.body.scrollHeight,base.height));
     // Small nav shapes form a separate circuit under the glass, not across labels.
     if(nav){const controls=[nav.querySelector('.brand'),...nav.querySelectorAll('nav a,nav button')].filter(Boolean);localCircuit(nav,controls.slice(1).map((el,i)=>[controls[i],el,{count:i?3:4}]))}
     // Connect product icons, version chips, feature pills, metadata and download controls.
     for(const card of document.querySelectorAll('.app-card:not([hidden])')){
       const icon=card.querySelector('.app-icon'),version=card.querySelector('.version'),tags=[...card.querySelectorAll('.feature-tags span')],meta=card.querySelector('.app-meta'),download=card.querySelector('.download'),guide=card.querySelector('.guide'),pairs=[];
       if(icon&&version)pairs.push([icon,version,{top:true,count:4}]);
-      if(tags.length){if(version)pairs.push([version,tags[0],{count:3,side:'r'}]);for(let i=1;i<tags.length;i++)pairs.push([tags[i-1],tags[i],{count:i%2?3:4}])}
-      if(guide&&tags.length)pairs.push([tags.at(-1),guide,{count:4,side:'l'}]);
+      if(tags.length){if(version)pairs.push([version,tags[0],{count:3,side:'r',enterTop:true,anchorA:'r'}]);for(let i=1;i<tags.length;i++)pairs.push([tags[i-1],tags[i],{count:i%2?3:4,directGap:true}])}
+      if(guide&&tags.length)pairs.push([tags.at(-1),guide,{count:4,side:'r',anchorA:'r',anchorB:'r'}]);
       if(meta&&(guide||tags.length||version))pairs.push([guide||tags.at(-1)||version,meta,{count:5,side:'r'}]);
       if(meta&&download)pairs.push([meta,download,{count:3,side:'l'}]);
       localCircuit(card,pairs);

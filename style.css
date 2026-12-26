@@ -286,3 +286,6 @@ html.performance-lite .circuit-halo,html.performance-lite .secondary-pulse{displ
 .circuit-route.local-route .circuit-track{opacity:.63;stroke-width:.87}.circuit-route.local-route .circuit-track.wire-alt{opacity:.48;stroke-width:.78}
 .circuit-pulse{stroke-width:1.75}.circuit-halo{stroke-width:4.5;opacity:.31}
 @media(max-width:800px){.circuit-track{stroke-width:.95;opacity:.67}.circuit-halo{stroke-width:3.9;opacity:.30}.circuit-route.local-route .circuit-pulse{stroke-width:1.3}}
+
+/* The hero title is informational, not an input. Never paint a focus frame around it. */
+#hero-title:focus,#hero-title:focus-visible{outline:none!important;box-shadow:none!important}
