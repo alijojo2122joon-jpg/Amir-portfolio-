@@ -216,3 +216,51 @@
   },{threshold:.08});
   observer.observe(hero);
 })();
+
+/* Real connected liquid contours, no separate light streaks pretending to be Smear. */
+(()=>{
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  if(reduce.matches)return;
+  const NS='http://www.w3.org/2000/svg',base="M24 1 C10 1 1 11 1 26 L1 74 C1 89 10 99 24 99 C36 99 42 99 48 99 C52 99 55 99 58 99 C62 99 64 99 66 99 C70 99 75 99 82 99 C94 99 108 99 113 99 C115 99 117 99 119 99 C123 99 126 99 130 99 C134 99 140 99 146 99 C155 99 164 99 168 99 C171 99 173 99 176 99 C179 99 181 99 184 99 C188 99 191 99 196 99 C209 99 219 89 219 74 L219 26 C219 11 209 1 196 1 Z";
+  let key=0;
+  function contour(node,badge){
+    const id='liquid-fill-'+(++key),svg=document.createElementNS(NS,'svg');
+    svg.setAttribute('class','fluid-contour');svg.setAttribute('viewBox','0 0 220 100');
+    svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+    const colors=badge?['#8f9bccd9','#303a5fe8']:node.classList.contains('chip')?['#8496b9','#526184']:['#a2b4fd','#777ae8'];
+    svg.innerHTML='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2=".82" y2="1"><stop stop-color="'+colors[0]+'"/><stop offset="1" stop-color="'+colors[1]+'"/></linearGradient></defs><path d="'+base+'" fill="url(#'+id+')" />';
+    node.insertBefore(svg,node.firstChild);
+    node.classList.add(badge?'fluid-badge':'fluid-button');
+    if(badge)return;
+    if(node.matches('.primary,.download')){const light=document.createElement('span');light.className='fluid-light';light.setAttribute('aria-hidden','true');node.append(light)}
+    let timer=0;
+    node.addEventListener('pointerdown',e=>{
+      if(e.button!==0&&e.pointerType==='mouse')return;
+      clearTimeout(timer);node.classList.remove('fluid-pressed');
+      requestAnimationFrame(()=>{node.classList.add('fluid-pressed');timer=setTimeout(()=>node.classList.remove('fluid-pressed'),1000)});
+    },{passive:true});
+    node.addEventListener('pointercancel',()=>{clearTimeout(timer);node.classList.remove('fluid-pressed')},{passive:true});
+  }
+  document.querySelectorAll('.float').forEach(node=>contour(node,true));
+  document.querySelectorAll('.primary,.download,.chip').forEach(node=>contour(node,false));
+  const root=document.documentElement;
+  let scrollTimer=0,scrolling=false;
+  function scrollBudget(){
+    if(!scrolling){scrolling=true;root.classList.add('scroll-priority')}
+    clearTimeout(scrollTimer);
+    scrollTimer=setTimeout(()=>{scrolling=false;root.classList.remove('scroll-priority')},180);
+  }
+  window.addEventListener('scroll',scrollBudget,{passive:true});
+  const conn=navigator.connection;
+  if(conn?.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=3))root.classList.add('performance-lite');
+  // One short, local frame sample; switch to lighter effects rather than logging anything.
+  if(!root.classList.contains('performance-lite')){
+    let last=0,slow=0,count=0;
+    function sample(now){
+      if(last){count++;if(now-last>29)slow++}
+      last=now;
+      if(count<22){requestAnimationFrame(sample)}else if(slow>=9)root.classList.add('performance-lite');
+    }
+    requestAnimationFrame(sample);
+  }
+})();
