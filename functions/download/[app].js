@@ -2,31 +2,83 @@ const APPS = {
   cut: { url: "https://github.com/alijojo2122joon-jpg/Amiri-video-edit/releases/download/v1.1.0-build40/AmiriCut-1.1.0.apk", file: "AmiriCut-1.1.0.apk" },
   offroad: { url: "https://github.com/alijojo2122joon-jpg/amiri-offroad-native/releases/download/localtest-v26/AmiriOffroad-LocalTest-v26.apk", file: "AmiriOffroad-LocalTest-v26.apk" }
 };
-const DNS_SIZE=96172,DNS_ETAG='"7ba37d9ab53104949494329544c23e92c1262f6fd64a6c762ce5f750e0ca3"';
-async function dnsDownload(request,env){
+const LOCAL_APPS={
+  "dns": {
+    "file": "Amiri-DNS-2.0.0.apk",
+    "size": 96172,
+    "etag": "7ba37d9ab53104949494329544c23e92c1262f6fd64a6c762ce5f750e0ca3",
+    "parts": [
+      {
+        "path": "downloads/Amiri-DNS-2.0.0.apk",
+        "size": 96172
+      }
+    ]
+  },
+  "remote": {
+    "file": "Remote-20.0.apk",
+    "size": 29129,
+    "etag": "6bd94c7d11e32740a2524cd45e4ceb89e11128be986ac859c362ea2ae61aac77",
+    "parts": [
+      {
+        "path": "downloads/Remote-20.0.apk",
+        "size": 29129
+      }
+    ]
+  },
+  "note": {
+    "file": "Amiri-Note-1.1.apk",
+    "size": 4085667,
+    "etag": "780d57153ea870a0ac0f66187ea81ff9b166378a0dd806a7ace6ccb0fbbe4cc0",
+    "parts": [
+      {
+        "path": "downloads/Amiri-Note-1.1-part-0.bin",
+        "size": 1399998
+      },
+      {
+        "path": "downloads/Amiri-Note-1.1-part-1.bin",
+        "size": 1399998
+      },
+      {
+        "path": "downloads/Amiri-Note-1.1-part-2.bin",
+        "size": 1285671
+      }
+    ]
+  }
+};
+async function localDownload(request,env,item){
   if(!["GET","HEAD"].includes(request.method))return new Response("Method not allowed",{status:405,headers:{Allow:"GET, HEAD"}});
-  const h=new Headers({"Content-Type":"application/vnd.android.package-archive","Content-Disposition":'attachment; filename="Amiri-DNS-2.0.0.apk"',"Accept-Ranges":"bytes","ETag":DNS_ETAG,"Cache-Control":"public, max-age=3600, no-transform","X-Content-Type-Options":"nosniff"});
-  let start=0,end=DNS_SIZE-1,range=request.headers.get("Range"),ifRange=request.headers.get("If-Range"),status=200;
-  if(range&&(!ifRange||ifRange===DNS_ETAG)){
+  const etag='"'+item.etag+'"',size=item.size;
+  const h=new Headers({"Content-Type":"application/vnd.android.package-archive","Content-Disposition":'attachment; filename="'+item.file+'"',"Accept-Ranges":"bytes","ETag":etag,"Cache-Control":"public, max-age=3600, no-transform","X-Content-Type-Options":"nosniff"});
+  let start=0,end=size-1,range=request.headers.get("Range"),ifRange=request.headers.get("If-Range"),status=200;
+  if(range&&(!ifRange||ifRange===etag)){
     const match=/^bytes=(\d*)-(\d*)$/.exec(range);
     if(match&&(match[1]||match[2])){
-      if(!match[1])start=Math.max(0,DNS_SIZE-Number(match[2]));
+      if(!match[1])start=Math.max(0,size-Number(match[2]));
       else {start=Number(match[1]);if(match[2])end=Math.min(end,Number(match[2]))}
-    }else start=DNS_SIZE;
-    if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>=DNS_SIZE||start>end){h.set("Content-Range","bytes */"+DNS_SIZE);return new Response(null,{status:416,headers:h})}
-    status=206;h.set("Content-Range","bytes "+start+"-"+end+"/"+DNS_SIZE);
+    }else start=size;
+    if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>=size||start>end){h.set("Content-Range","bytes */"+size);return new Response(null,{status:416,headers:h})}
+    status=206;h.set("Content-Range","bytes "+start+"-"+end+"/"+size);
   }
   h.set("Content-Length",String(end-start+1));
   if(request.method==="HEAD")return new Response(null,{status,headers:h});
-  const upstream=await env.ASSETS.fetch(new Request(new URL("/downloads/Amiri-DNS-2.0.0.apk",request.url)));
-  if(!upstream.ok)return new Response("Download temporarily unavailable",{status:503});
-  const bytes=await upstream.arrayBuffer();
-  if(bytes.byteLength!==DNS_SIZE)return new Response("Download temporarily unavailable",{status:503});
-  return new Response(bytes.slice(start,end+1),{status,headers:h});
+  try{
+    const out=new Uint8Array(end-start+1);let base=0,written=0;
+    for(const part of item.parts){
+      const pstart=base,pend=base+part.size-1;base+=part.size;
+      if(pend<start||pstart>end)continue;
+      const res=await env.ASSETS.fetch(new Request(new URL("/"+part.path,request.url)));
+      if(!res.ok)throw Error("part unavailable");
+      const bytes=new Uint8Array(await res.arrayBuffer());if(bytes.byteLength!==part.size)throw Error("part size mismatch");
+      const from=Math.max(start,pstart)-pstart,to=Math.min(end,pend)-pstart+1;
+      const segment=bytes.subarray(from,to);out.set(segment,written);written+=segment.length;
+    }
+    if(written!==out.length)throw Error("incomplete range");
+    return new Response(out,{status,headers:h});
+  }catch(e){return new Response("Download temporarily unavailable",{status:503,headers:{"Retry-After":"3","Cache-Control":"no-store"}})}
 }
 export async function onRequest({ request, params, env }) {
-  if(params.app==="dns")return dnsDownload(request,env);
-  const item = APPS[params.app];
+  if(Object.hasOwn(LOCAL_APPS,params.app))return localDownload(request,env,LOCAL_APPS[params.app]);
+  const item = Object.hasOwn(APPS,params.app)?APPS[params.app]:null;
   if (!item) return new Response("Not found", {status:404});
   if (!["GET", "HEAD"].includes(request.method)) return new Response("Method not allowed", {status:405,headers:{"Allow":"GET, HEAD"}});
   // Keep the public URL stable across retries, including native browser resumes.
