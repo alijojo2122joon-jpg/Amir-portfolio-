@@ -290,82 +290,208 @@
   document.addEventListener('visibilitychange',()=>root.classList.toggle('document-hidden',document.hidden));
 })();
 
-/* Connect actual store shapes with responsive, chamfered circuit traces.
-   Layout work is debounced and never runs as a scroll animation. */
+/* Responsive PCB bundles: major surfaces and small controls share a connected network.
+   Many static wires, at most two travelling pulses per local SVG, no per-scroll drawing. */
 (()=>{
   const layer=document.getElementById('circuit-layer');if(!layer)return;
-  const NS='http://www.w3.org/2000/svg';
-  let observer=null,timer=0,resizeObserver=null;
-  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-  const pt=(x,y)=>({x,y});
+  const NS='http://www.w3.org/2000/svg',pattern=[7,4,5,3,6],routeSeed=Math.random()*91;
+  let observer=null,timer=0,resizeObserver=null,serial=0,motionRoutes=[],motionFrame=0,heroInView=true;
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v)),pt=(x,y)=>({x,y});
   function box(el,base){
     if(!el||el.hidden)return null;const r=el.getBoundingClientRect();
-    if(r.width<5||r.height<5)return null;
+    if(r.width<4||r.height<4)return null;
     return {l:r.left-base.left,r:r.right-base.left,t:r.top-base.top,b:r.bottom-base.top,w:r.width,h:r.height};
   }
+  function clean(points){return points.filter((p,i)=>!i||Math.hypot(p.x-points[i-1].x,p.y-points[i-1].y)>.4)}
   function chamfer(points){
-    const p=points.filter((v,i)=>i===0||Math.hypot(v.x-points[i-1].x,v.y-points[i-1].y)>.4);
-    if(p.length<2)return '';
+    const p=clean(points);if(p.length<2)return '';
     const f=v=>Math.round(v.x*10)/10+' '+Math.round(v.y*10)/10;
     let d='M'+f(p[0]);
     for(let i=1;i<p.length-1;i++){
-      const a=p[i-1],b=p[i],c=p[i+1],l1=Math.hypot(a.x-b.x,a.y-b.y),l2=Math.hypot(c.x-b.x,c.y-b.y);
-      const k=Math.min(8,l1*.38,l2*.38);
-      const u=pt(b.x+(a.x-b.x)*k/l1,b.y+(a.y-b.y)*k/l1),v=pt(b.x+(c.x-b.x)*k/l2,b.y+(c.y-b.y)*k/l2);
-      d+=' L'+f(u)+' L'+f(v);
+      const a=p[i-1],b=p[i],c=p[i+1],l1=Math.hypot(a.x-b.x,a.y-b.y),l2=Math.hypot(c.x-b.x,c.y-b.y),k=Math.min(7,l1*.35,l2*.35);
+      d+=' L'+f(pt(b.x+(a.x-b.x)*k/l1,b.y+(a.y-b.y)*k/l1))+' L'+f(pt(b.x+(c.x-b.x)*k/l2,b.y+(c.y-b.y)*k/l2));
     }
     return d+' L'+f(p[p.length-1]);
   }
-  function geometry(a,b,w,index){
-    const overlap=Math.min(a.b,b.b)-Math.max(a.t,b.t);
-    if(a.r+12<b.l&&overlap>12){
-      const sy=clamp((a.t+a.b)/2,b.t+12,b.b-12),ty=clamp((b.t+b.b)/2,a.t+12,a.b-12),mx=(a.r+b.l)/2;
-      const main=[pt(a.r,ty),pt(mx,ty),pt(mx,sy),pt(b.l,sy)];
-      return {points:main,branch:[pt(mx,(ty+sy)/2),pt(mx,(ty+sy)/2+20),pt(mx+5,(ty+sy)/2+25)],parallel:null};
-    }
-    const down=b.t>=a.t,preferRight=index%2===1||overlap>0;
-    const side=preferRight?'r':'l';
-    const rail=side==='r'?clamp(Math.max(a.r,b.r)+13,7,w-6):clamp(Math.min(a.l,b.l)-13,6,w-7);
-    const ay=overlap>0?clamp((b.t+b.b)/2,a.t+10,a.b-10):down?a.b-Math.min(32,a.h*.23):a.t+Math.min(32,a.h*.23);
-    const by=overlap>0?(b.t+b.b)/2:down?b.t+Math.min(32,b.h*.23):b.b-Math.min(32,b.h*.23);
-    const ax=a[side],bx=b[side],dir=side==='r'?-1:1;
-    const mid=(ay+by)/2,branchY=mid+(by>ay?9:-9);
-    return {points:[pt(ax,ay),pt(rail,ay),pt(rail,by),pt(bx,by)],
-      branch:[pt(rail,mid),pt(rail+dir*5,branchY),pt(rail+dir*12,branchY)],
-      parallel:Math.abs(by-ay)>125?[pt(rail+dir*4,Math.min(ay,by)+18),pt(rail+dir*4,Math.max(ay,by)-18)]:null};
+  function offsetPath(points,k){
+    const p=clean(points);if(p.length<2)return p;
+    const normals=p.slice(1).map((v,i)=>{const dx=v.x-p[i].x,dy=v.y-p[i].y,l=Math.hypot(dx,dy);return pt(-dy/l,dx/l)});
+    return p.map((v,i)=>{
+      let nx,ny;
+      if(!i){nx=normals[0].x;ny=normals[0].y}
+      else if(i===p.length-1){nx=normals[i-1].x;ny=normals[i-1].y}
+      else{const a=normals[i-1],b=normals[i],denom=1+a.x*b.x+a.y*b.y;if(denom<.15){nx=b.x;ny=b.y}else{nx=(a.x+b.x)/denom;ny=(a.y+b.y)/denom}}
+      return pt(v.x+nx*k,v.y+ny*k);
+    });
   }
-  function makeRoute(g,index,w){
-    const all=[...g.points,...g.branch,...(g.parallel||[])],x=Math.max(0,Math.floor(Math.min(...all.map(p=>p.x))-8)),y=Math.max(0,Math.floor(Math.min(...all.map(p=>p.y))-8));
-    const width=Math.max(12,Math.min(w-x+4,Math.ceil(Math.max(...all.map(p=>p.x))+8-x)));
-    const height=Math.max(12,Math.ceil(Math.max(...all.map(p=>p.y))+8-y));
-    const local=p=>pt(p.x-x,p.y-y),main=g.points.map(local),branch=g.branch.map(local),parallel=g.parallel?.map(local);
-    const d=chamfer(main);if(!d)return null;
-    const svg=document.createElementNS(NS,'svg'),tone=['tone-green','tone-violet','tone-teal'][index%3];
-    svg.setAttribute('class','circuit-route '+tone+(index%2?' reverse':''));svg.setAttribute('width',String(width));svg.setAttribute('height',String(height));svg.setAttribute('viewBox','0 0 '+width+' '+height);
-    svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.style.left=x+'px';svg.style.top=y+'px';
-    svg.style.setProperty('--pulse-time',(4.2+index%4*.85)+'s');svg.style.setProperty('--pulse-delay',(-index*.91)+'s');
-    const node=(p,inner=false)=>'<circle class="circuit-node" cx="'+p.x+'" cy="'+p.y+'" r="3.05"/>'+(inner?'<circle class="circuit-node-inner" cx="'+p.x+'" cy="'+p.y+'" r="1.05"/>':'');
-    svg.innerHTML='<path class="circuit-track" d="'+d+'"/>'+(parallel?'<path class="circuit-secondary" d="'+chamfer(parallel)+'"/>':'')+
-      '<path class="circuit-branch" d="'+chamfer(branch)+'"/>'+node(branch[branch.length-1])+node(main[0],true)+node(main[main.length-1],true)+
-      '<path class="circuit-halo" d="'+d+'" pathLength="100"/><path class="circuit-pulse" d="'+d+'" pathLength="100"/>';
+  function geometry(a,b,w,index,opts){
+    const gapY=Math.min(a.b,b.b)-Math.max(a.t,b.t),breadth=opts.breadth;
+    if(opts.directGap&&b.t>=a.b-1){
+      // Fan the connectors out into the visible open space directly above/below controls.
+      const margin=Math.min(breadth+5,Math.min(a.w,b.w)*.3);
+      const sx=a.w<=b.w?a.l+a.w*.5:clamp(b.l+b.w*.5,a.l+margin,a.r-margin);
+      const tx=b.w<=a.w?b.l+b.w*.5:clamp(sx,b.l+margin,b.r-margin);
+      const mid=(a.b+b.t)/2;
+      return {points:[pt(sx,a.b),pt(sx,mid),pt(tx,mid),pt(tx,b.t)],branch:null};
+    }
+    if(opts.top){
+      const x1=a.l+a.w*.53,x2=b.l+b.w*.48,rail=Math.max(breadth+2,Math.min(a.t,b.t)-Math.max(7,breadth+2));
+      return {points:[pt(x1,a.t),pt(x1,rail),pt(x2,rail),pt(x2,b.t)],branch:null};
+    }
+    if(gapY>Math.min(12,Math.min(a.h,b.h)*.27)&&(a.r<=b.l+1||b.r<=a.l+1)){
+      const left=a.r<=b.l+1?a:b,right=left===a?b:a;
+      const lo=Math.max(left.t,right.t),hi=Math.min(left.b,right.b),mid=(lo+hi)/2;
+      const gap=right.l-left.r;
+      if(gap<18)return {points:[pt(left.r,mid),pt(right.l,mid)],branch:null};
+      const mx=(left.r+right.l)/2,sy=clamp(left.t+left.h*.46,lo+2,hi-2),ty=clamp(right.t+right.h*.54,lo+2,hi-2);
+      return {points:[pt(left.r,sy),pt(mx,sy),pt(mx,ty),pt(right.l,ty)],branch:gap>50?[pt(mx,mid),pt(mx,mid+12),pt(mx+7,mid+19)]:null};
+    }
+    const down=b.t>=a.t,side=(opts.side||(Math.sin(index*19.73+routeSeed)>0||gapY>0?'r':'l')),margin=Math.max(5,breadth+2);
+    const rail=side==='r'?clamp(Math.max(a.r,b.r)+Math.max(10,breadth+2),margin,w-margin):clamp(Math.min(a.l,b.l)-Math.max(10,breadth+2),margin,w-margin);
+    const ay=gapY>0?clamp((b.t+b.b)/2,a.t+4,a.b-4):down?a.b-Math.min(29,a.h*.25):a.t+Math.min(29,a.h*.25);
+    const by=gapY>0?(b.t+b.b)/2:down?b.t+Math.min(28,b.h*.25):b.b-Math.min(28,b.h*.25);
+    const ax=a[side],bx=b[side],dir=side==='r'?-1:1,mid=(ay+by)/2;
+    return {points:[pt(ax,ay),pt(rail,ay),pt(rail,by),pt(bx,by)],
+      branch:!opts.local&&Math.abs(ay-by)>105?[pt(rail,mid),pt(rail+dir*5,mid+7),pt(rail+dir*12,mid+7)]:null};
+  }
+  function makeRoute(a,b,width,index,opts={}){
+    const count=opts.count||pattern[index%pattern.length];
+    const spacing=opts.local?1.65:(width<700?1.8:2.55),breadth=(count-1)*spacing/2;
+    const g=geometry(a,b,width,index,{...opts,breadth}),tracks=Array.from({length:count},(_,i)=>offsetPath(g.points,(i-(count-1)/2)*spacing)).filter(p=>p.length>1);
+    if(!tracks.length)return null;
+    const moving=!!(opts.movingA||opts.movingB),pad=moving?17:7;
+    const all=tracks.flat().concat(g.branch||[]),x=Math.max(0,Math.floor(Math.min(...all.map(v=>v.x))-pad)),y=Math.max(0,Math.floor(Math.min(...all.map(v=>v.y))-pad));
+    const w=Math.max(10,Math.min(width-x+4,Math.ceil(Math.max(...all.map(v=>v.x))+pad-x))),h=Math.max(10,Math.ceil(Math.max(...all.map(v=>v.y))+pad-y));
+    const local=p=>pt(p.x-x,p.y-y),paths=tracks.map(p=>p.map(local)),svg=document.createElementNS(NS,'svg');
+    svg.setAttribute('class','circuit-route '+(opts.local?'local-route ':'')+['tone-green','tone-violet','tone-teal'][index%3]+(index%2?' reverse':''));
+    svg.setAttribute('width',String(w));svg.setAttribute('height',String(h));svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+    svg.style.left=x+'px';svg.style.top=y+'px';svg.style.setProperty('--pulse-time',(opts.local?3.15+index%4*.42:3.8+index%4*.72)+'s');svg.style.setProperty('--pulse-delay',(-index*.73-(routeSeed%1))+'s');
+    // Batch many fixed wires and pins into a few static SVG path nodes.
+    const wires=[0,1].map(parity=>'<path class="circuit-track '+(parity?'wire-alt':'')+'" d="'+paths.filter((_,i)=>i%2===parity).map(chamfer).join(' ')+'"/>').join('');
+    const node=(p,center,extra='')=>'<circle class="circuit-node '+extra+'" cx="'+p.x+'" cy="'+p.y+'" r="'+(center?2.1:1.25)+'"/>';
+    const pinD=paths.flatMap(p=>[p[0],p.at(-1)]).map(p=>'M'+(p.x+1.15)+' '+p.y+' a1.15 1.15 0 1 0 -2.3 0 a1.15 1.15 0 1 0 2.3 0 Z').join(' ');
+
+    const pulse=(p,secondary=false)=>'<path class="circuit-halo '+(secondary?'secondary-pulse':'')+'" d="'+chamfer(p)+'" pathLength="100"/><path class="circuit-pulse '+(secondary?'secondary-pulse':'')+'" d="'+chamfer(p)+'" pathLength="100"/>';
+    const active=index%count,alt=(active+Math.floor(count/2))%count;
+    svg.innerHTML=wires+'<path class="circuit-pins" d="'+pinD+'"/>'+node(paths[active][0],true,'wire-start-node')+node(paths[active].at(-1),true,'wire-end-node')+
+      (g.branch?'<path class="circuit-branch" d="'+chamfer(g.branch.map(local))+'"/>'+node(local(g.branch.at(-1)),true):'')+
+      pulse(paths[active])+(count>=5?pulse(paths[alt],true):'');
+    // Only three routes can touch floating badges. Their stationary end never moves.
+    // Keep SVG bounds and the central rail fixed; update just local path coordinates.
+    if(moving){
+      const trackNodes=[...svg.querySelectorAll('.circuit-track')],pins=svg.querySelector('.circuit-pins'),startNode=svg.querySelector('.wire-start-node'),endNode=svg.querySelector('.wire-end-node'),pulseNodes=[...svg.querySelectorAll('.circuit-halo,.circuit-pulse')];
+      svg.moveEndpoints=(da,db)=>{
+        const p=g.points.map(v=>pt(v.x,v.y)),n=p.length;
+        const shift=(v,d)=>{v.x+=d.x;v.y+=d.y};
+        if(opts.movingA){
+          shift(p[0],da);
+          if(n>2){
+            const a=g.points[0],b=g.points[1];
+            if(Math.abs(b.x-a.x)>=Math.abs(b.y-a.y))p[1].y+=da.y;else p[1].x+=da.x;
+          }
+        }
+        if(opts.movingB){
+          shift(p[n-1],db);
+          if(n>2){
+            const a=g.points[n-2],b=g.points[n-1];
+            if(Math.abs(b.x-a.x)>=Math.abs(b.y-a.y))p[n-2].y+=db.y;else p[n-2].x+=db.x;
+          }
+        }
+        const updated=Array.from({length:count},(_,i)=>offsetPath(p,(i-(count-1)/2)*spacing).map(local));
+        if(updated.some(t=>t.length<2))return;
+        for(let parity=0;parity<2;parity++)trackNodes[parity]?.setAttribute('d',updated.filter((_,i)=>i%2===parity).map(chamfer).join(' '));
+        pins?.setAttribute('d',updated.flatMap(t=>[t[0],t.at(-1)]).map(v=>'M'+(v.x+1.15)+' '+v.y+' a1.15 1.15 0 1 0 -2.3 0 a1.15 1.15 0 1 0 2.3 0 Z').join(' '));
+        for(const [node,v] of [[startNode,updated[active][0]],[endNode,updated[active].at(-1)]]){node?.setAttribute('cx',v.x);node?.setAttribute('cy',v.y)}
+        pulseNodes.forEach((node,i)=>node.setAttribute('d',chamfer(updated[i<2?active:alt])));
+      };
+    }
     return svg;
   }
-  function rebuild(){
-    timer=0;const base=document.body.getBoundingClientRect(),w=Math.max(320,document.documentElement.clientWidth);
-    const nav=box(document.querySelector('.nav'),base),cta=box(document.querySelector('.hero .primary'),base),hero=box(document.querySelector('.hero-image'),base);
-    const floats=[...document.querySelectorAll('.hero-visual .float')].map(el=>box(el,base)).filter(Boolean),cards=[...document.querySelectorAll('.app-card:not([hidden])')].map(el=>box(el,base)).filter(Boolean),about=box(document.querySelector('.about'),base);
-    const links=[];const link=(a,b)=>{if(a&&b)links.push([a,b])};
-    link(nav,cta);link(cta,hero);floats.forEach(f=>link(hero,f));if(cards.length){link(hero,cards[0]);for(let i=1;i<cards.length;i++)link(cards[i-1],cards[i]);link(cards[cards.length-1],about)}else link(hero,about);
-    observer?.disconnect();layer.replaceChildren();if('IntersectionObserver'in window)observer=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle('route-visible',entry.isIntersecting)),{threshold:0});
-    links.forEach(([a,b],i)=>{const route=makeRoute(geometry(a,b,w,i),i,w);if(!route)return;layer.append(route);if(observer)observer.observe(route);else route.classList.add('route-visible')});
+  function mount(container,links,width){
+    for(const link of links){
+      if(!link.a||!link.b)continue;
+      const route=makeRoute(link.a,link.b,width,serial++,link.opts||{});
+      if(!route)continue;container.append(route);
+      if(route.moveEndpoints)motionRoutes.push({route,a:link.opts.movingA||null,b:link.opts.movingB||null,ax:link.a.l,ay:link.a.t,bx:link.b.l,by:link.b.t,last:null});
+      if(observer)observer.observe(route);else route.classList.add('route-visible');
+    }
   }
-  function schedule(){clearTimeout(timer);timer=setTimeout(rebuild,125)}
-  rebuild();
-  window.addEventListener('resize',schedule,{passive:true});window.addEventListener('load',schedule,{once:true});
-  if('ResizeObserver'in window){resizeObserver=new ResizeObserver(schedule);for(const el of document.querySelectorAll('.nav,.hero,.hero-image,.app-card,.about'))resizeObserver.observe(el)}
+  function localCircuit(host,links){
+    if(!host||!links.length)return;
+    let localLayer=host.querySelector(':scope > .circuit-local');
+    if(!localLayer){localLayer=document.createElement('div');localLayer.className='circuit-local';localLayer.setAttribute('aria-hidden','true');host.classList.add('circuit-host');host.prepend(localLayer)}
+    else localLayer.replaceChildren();
+    const base=host.getBoundingClientRect(),width=base.width;
+    const localLinks=links.map(([a,b,options])=>({a:box(a,base),b:box(b,base),opts:{local:true,...options}}));
+    mount(localLayer,localLinks,width);
+  }
+  function rebuild(){
+    timer=0;serial=0;motionRoutes=[];const base=document.body.getBoundingClientRect(),w=Math.max(320,document.documentElement.clientWidth);
+    const sel=s=>document.querySelector(s),boxes=s=>[...document.querySelectorAll(s)].map(el=>box(el,base)).filter(Boolean);
+    const nav=sel('.nav'),hero=sel('.hero-image'),cta=sel('.hero .primary'),music=sel('#background-music-toggle'),search=sel('.search'),about=sel('.about');
+    const floats=[...document.querySelectorAll('.hero-visual .float')].map(el=>({el,box:box(el,base)})).filter(f=>f.box),chips=boxes('.filters .chip'),cards=boxes('.app-card:not([hidden])');
+    const g=[];
+    const link=(a,b,opts={})=>{if(a&&b)g.push({a,b,opts})};
+    link(box(nav,base),box(cta,base),{count:7,side:'l'});
+    if(music){link(box(cta,base),box(music,base),{count:3});link(box(music,base),box(hero,base),{count:6,side:'r'})}
+    else link(box(cta,base),box(hero,base),{count:5});
+    floats.forEach((f,i)=>link(box(hero,base),f.box,{count:i?4:7,side:'r',movingB:f.el}));
+    if(floats.length>1)link(floats[0].box,floats[1].box,{count:6,side:'r',movingA:floats[0].el,movingB:floats[1].el});
+    if(music&&floats.length){const f=floats[Math.floor(routeSeed)%floats.length];link(box(music,base),f.box,{count:3,movingB:f.el})}
+    link(box(hero,base),box(search,base),{count:7,side:'l'});
+    if(chips.length){
+      const input=box(search,base);
+      for(let i=0;i<chips.length;i++)link(input,chips[i],{count:[3,4,5,6][i%4],directGap:true,side:i%2?'r':'l'});
+      for(let i=1;i<chips.length;i++)link(chips[i-1],chips[i],{count:[3,4,6][(i-1)%3]});
+    }
+    if(cards.length){
+      if(chips.length){for(let i=0;i<chips.length;i++)link(chips[i],cards[0],{count:[5,3,4,7][i%4],directGap:true,side:i%2?'r':'l'})}
+      else link(box(search,base)||box(hero,base),cards[0],{count:7,side:'r'});
+      for(let i=1;i<cards.length;i++)link(cards[i-1],cards[i],{count:i%2?5:7});link(cards.at(-1),box(about,base),{count:5,side:'l'})}
+    else link(box(search,base),box(about,base),{count:4});
+    observer?.disconnect();layer.replaceChildren();document.querySelectorAll('.circuit-local').forEach(el=>el.remove());
+    if('IntersectionObserver'in window)observer=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle('route-visible',entry.isIntersecting)),{threshold:0});
+    mount(layer,g,w);
+    // Small nav shapes form a separate circuit under the glass, not across labels.
+    if(nav){const controls=[nav.querySelector('.brand'),...nav.querySelectorAll('nav a,nav button')].filter(Boolean);localCircuit(nav,controls.slice(1).map((el,i)=>[controls[i],el,{count:i?3:4}]))}
+    // Connect product icons, version chips, feature pills, metadata and download controls.
+    for(const card of document.querySelectorAll('.app-card:not([hidden])')){
+      const icon=card.querySelector('.app-icon'),version=card.querySelector('.version'),tags=[...card.querySelectorAll('.feature-tags span')],meta=card.querySelector('.app-meta'),download=card.querySelector('.download'),guide=card.querySelector('.guide'),pairs=[];
+      if(icon&&version)pairs.push([icon,version,{top:true,count:4}]);
+      if(tags.length){if(version)pairs.push([version,tags[0],{count:3,side:'r'}]);for(let i=1;i<tags.length;i++)pairs.push([tags[i-1],tags[i],{count:i%2?3:4}])}
+      if(guide&&tags.length)pairs.push([tags.at(-1),guide,{count:4,side:'l'}]);
+      if(meta&&(guide||tags.length||version))pairs.push([guide||tags.at(-1)||version,meta,{count:5,side:'r'}]);
+      if(meta&&download)pairs.push([meta,download,{count:3,side:'l'}]);
+      localCircuit(card,pairs);
+    }
+  }
+  function schedule(){clearTimeout(timer);timer=setTimeout(rebuild,135)}
+  function motionAllowed(){
+    const root=document.documentElement;
+    return heroInView&&!document.hidden&&!root.classList.contains('scroll-priority')&&!root.classList.contains('media-priority')&&!root.classList.contains('performance-lite')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  function trackMotion(){
+    motionFrame=0;if(!motionAllowed())return;
+    // Read the two floating bounds first; then update only their four narrow paths.
+    const base=document.body.getBoundingClientRect(),cache=new Map();
+    const position=el=>{if(!cache.has(el))cache.set(el,box(el,base));return cache.get(el)};
+    for(const item of motionRoutes){
+      if(!item.route.classList.contains('route-visible'))continue;
+      const a=item.a?position(item.a):null,b=item.b?position(item.b):null;
+      const da=a?pt(a.l-item.ax,a.t-item.ay):pt(0,0),db=b?pt(b.l-item.bx,b.t-item.by):pt(0,0);
+      const key=[da.x,da.y,db.x,db.y].map(v=>Math.round(v*2)/2).join(',');
+      if(key!==item.last){item.last=key;item.route.moveEndpoints(da,db)}
+    }
+    motionFrame=requestAnimationFrame(trackMotion);
+  }
+  function syncMotion(){if(motionAllowed()){if(!motionFrame)motionFrame=requestAnimationFrame(trackMotion)}else if(motionFrame){cancelAnimationFrame(motionFrame);motionFrame=0}}
+  rebuild();window.addEventListener('resize',schedule,{passive:true});window.addEventListener('load',schedule,{once:true});
+  if('ResizeObserver'in window){resizeObserver=new ResizeObserver(schedule);for(const el of document.querySelectorAll('.nav,.hero,.hero-image,.catalog,.app-card,.about'))resizeObserver.observe(el)}
+  if('IntersectionObserver'in window){const hero=document.querySelector('.hero');if(hero)new IntersectionObserver(entries=>{heroInView=entries[0].isIntersecting;syncMotion()},{threshold:0}).observe(hero)}
+  if('MutationObserver'in window)new MutationObserver(syncMotion).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',syncMotion);syncMotion();
   document.fonts?.ready.then(schedule).catch(()=>{});
 })();
-
 /* User-provided music: starts only after a trusted interaction; optionally mute it.
    Native audio streams on demand, and stops while promotional videos play. */
 (()=>{
@@ -388,15 +514,17 @@
     if(!enabled||(!played&&audio.paused)){enabled=true;remember();start()}else{enabled=false;remember();stop()}update();
   });
   function gesture(e){
-    if(e.target instanceof Element&&e.target.closest('#background-music-toggle,video,a[data-apk]'))return;
+    if(document.documentElement.classList.contains('power-waiting'))return;
+    if(e.target instanceof Element&&e.target.closest('#background-music-toggle,video,a[data-apk],#power-switch'))return;
     if(navigator.connection?.saveData&&!played)return;
     interacted=true;start();
   }
+  document.addEventListener('econogreen-power-on',()=>{interacted=true;start()});
   document.addEventListener('pointerdown',gesture,{passive:true});
   document.addEventListener('touchend',gesture,{passive:true});
   document.addEventListener('keydown',gesture);
   for(const v of media){v.addEventListener('play',stop);for(const event of ['pause','ended','emptied'])v.addEventListener(event,start)}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else start()});
   for(const event of ['play','pause','ended','error'])audio.addEventListener(event,update);
-  update();
+  update();if(window.econogreenPowerActivated){interacted=true;start()}
 })();
