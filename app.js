@@ -27,3 +27,40 @@
     });
   });
 })();
+
+/* Decorative paper-tear reveal. It never intercepts touch, wheel, or clicks. */
+(()=>{
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  if(reduced.matches)return;
+  const tear=document.createElement('div');tear.className='scroll-tear';tear.setAttribute('aria-hidden','true');
+  tear.innerHTML='<div class="tear-paper"><div class="tear-core"><div class="tear-code"></div><div class="tear-scan"></div></div></div>';
+  document.body.append(tear);
+  const code=tear.querySelector('.tear-code');
+  const snippets=[
+    '01011010 11010001\nimport math\nfor frame in range(60):\n    value = math.sin(frame)\n    render(value)\n11010101 00110010\n# build / explore / create',
+    '10110001 00101110\ndef connect(nodes):\n    for node in nodes:\n        yield node.id\n01001010 01110101\n# private by design',
+    '00110001 01000110\nfrom pathlib import Path\nassets = Path("media")\nfor item in assets.iterdir():\n    print(item.name)\n11100010 10001001'
+  ];
+  let x=0,y=0,raf=0,hideTimer=0,lastCode=0,step=0,origin=null;
+  function update(now){
+    raf=0;
+    if(reduced.matches)return;
+    tear.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0)';
+    if(now-lastCode>210){code.textContent=snippets[step++%snippets.length];lastCode=now}
+    tear.classList.add('is-visible');
+  }
+  function dismiss(){tear.classList.remove('is-visible');clearTimeout(hideTimer);if(raf){cancelAnimationFrame(raf);raf=0}}
+  function show(cx,cy){
+    if(reduced.matches)return;
+    x=cx;y=cy;
+    if(!raf)raf=requestAnimationFrame(update);
+    clearTimeout(hideTimer);hideTimer=setTimeout(dismiss,280);
+  }
+  function ignored(t){return t instanceof Element&&!!t.closest('input,textarea,select,video,dialog,[contenteditable],.gallery')}
+  document.addEventListener('touchstart',e=>{if(e.touches.length!==1||ignored(e.target)){origin=null;return}const t=e.touches[0];origin={x:t.clientX,y:t.clientY}},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!origin||e.touches.length!==1){dismiss();return}const t=e.touches[0],dx=t.clientX-origin.x,dy=t.clientY-origin.y;if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)*.9)show(t.clientX,t.clientY)},{passive:true});
+  for(const type of ['touchend','touchcancel'])document.addEventListener(type,()=>{origin=null;clearTimeout(hideTimer);hideTimer=setTimeout(dismiss,120)},{passive:true});
+  document.addEventListener('wheel',e=>{if(!e.ctrlKey&&!ignored(e.target)&&Math.abs(e.deltaY)>Math.abs(e.deltaX)&&Math.abs(e.deltaY)>2)show(e.clientX,e.clientY)},{passive:true});
+  reduced.addEventListener?.('change',()=>{if(reduced.matches)dismiss()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)dismiss()});
+})();
