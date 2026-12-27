@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "packageId": "com.amiri.offroadnative.localtest",
+  "versionCode": 31,
+  "versionName": "0.31",
+  "sizeBytes": 69086997,
+  "sha256": "d2541fd0289c2a2bd7c7bbbfc6f542af33cb1e23be113c5bfd01e514dffd997c",
+  "downloadUrl": "https://econogreenapps.pages.dev/download/offroad?v=31",
+  "notes": "Official Amiri Offroad release 0.31."
+}
