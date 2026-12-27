@@ -3,109 +3,113 @@ const APPS = {
 };
 const LOCAL_APPS={
   offroad: {
-  "file": "AmiriOffroad-LocalTest-v28.apk",
-  "size": 74628002,
-  "etag": "ede3dfb2739e2ee4f28151dc8bf4b0f648fd3fcf33487804b1b7718d483f3dd6",
+  "file": "AmiriOffroad-LocalTest-v29.apk",
+  "size": 75697889,
+  "etag": "181b2e413839916d283e1e507f5547aad3d8551622b39c193feb78fc7473c430",
   "parts": [
     {
-      "path": "downloads/offroad-v28/part-0.bin",
+      "path": "downloads/offroad-v29/part-0.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-1.bin",
+      "path": "downloads/offroad-v29/part-1.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-2.bin",
+      "path": "downloads/offroad-v29/part-2.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-3.bin",
+      "path": "downloads/offroad-v29/part-3.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-4.bin",
+      "path": "downloads/offroad-v29/part-4.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-5.bin",
+      "path": "downloads/offroad-v29/part-5.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-6.bin",
+      "path": "downloads/offroad-v29/part-6.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-7.bin",
+      "path": "downloads/offroad-v29/part-7.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-8.bin",
+      "path": "downloads/offroad-v29/part-8.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-9.bin",
+      "path": "downloads/offroad-v29/part-9.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-10.bin",
+      "path": "downloads/offroad-v29/part-10.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-11.bin",
+      "path": "downloads/offroad-v29/part-11.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-12.bin",
+      "path": "downloads/offroad-v29/part-12.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-13.bin",
+      "path": "downloads/offroad-v29/part-13.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-14.bin",
+      "path": "downloads/offroad-v29/part-14.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-15.bin",
+      "path": "downloads/offroad-v29/part-15.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-16.bin",
+      "path": "downloads/offroad-v29/part-16.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-17.bin",
+      "path": "downloads/offroad-v29/part-17.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-18.bin",
+      "path": "downloads/offroad-v29/part-18.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-19.bin",
+      "path": "downloads/offroad-v29/part-19.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-20.bin",
+      "path": "downloads/offroad-v29/part-20.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-21.bin",
+      "path": "downloads/offroad-v29/part-21.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-22.bin",
+      "path": "downloads/offroad-v29/part-22.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-23.bin",
+      "path": "downloads/offroad-v29/part-23.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v28/part-24.bin",
-      "size": 2628002
+      "path": "downloads/offroad-v29/part-24.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v29/part-25.bin",
+      "size": 697889
     }
   ]
 },
