@@ -3,113 +3,107 @@ const APPS = {
 };
 const LOCAL_APPS={
   offroad: {
-  "file": "AmiriOffroad-LocalTest-v29.apk",
-  "size": 75697889,
-  "etag": "181b2e413839916d283e1e507f5547aad3d8551622b39c193feb78fc7473c430",
+  "file": "AmiriOffroad-v31.apk",
+  "size": 69086997,
+  "etag": "d2541fd0289c2a2bd7c7bbbfc6f542af33cb1e23be113c5bfd01e514dffd997c",
+  "mime": "application/vnd.android.package-archive",
+  "stream": true,
   "parts": [
     {
-      "path": "downloads/offroad-v29/part-0.bin",
+      "path": "downloads/offroad-v31/part-0.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-1.bin",
+      "path": "downloads/offroad-v31/part-1.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-2.bin",
+      "path": "downloads/offroad-v31/part-2.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-3.bin",
+      "path": "downloads/offroad-v31/part-3.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-4.bin",
+      "path": "downloads/offroad-v31/part-4.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-5.bin",
+      "path": "downloads/offroad-v31/part-5.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-6.bin",
+      "path": "downloads/offroad-v31/part-6.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-7.bin",
+      "path": "downloads/offroad-v31/part-7.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-8.bin",
+      "path": "downloads/offroad-v31/part-8.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-9.bin",
+      "path": "downloads/offroad-v31/part-9.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-10.bin",
+      "path": "downloads/offroad-v31/part-10.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-11.bin",
+      "path": "downloads/offroad-v31/part-11.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-12.bin",
+      "path": "downloads/offroad-v31/part-12.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-13.bin",
+      "path": "downloads/offroad-v31/part-13.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-14.bin",
+      "path": "downloads/offroad-v31/part-14.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-15.bin",
+      "path": "downloads/offroad-v31/part-15.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-16.bin",
+      "path": "downloads/offroad-v31/part-16.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-17.bin",
+      "path": "downloads/offroad-v31/part-17.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-18.bin",
+      "path": "downloads/offroad-v31/part-18.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-19.bin",
+      "path": "downloads/offroad-v31/part-19.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-20.bin",
+      "path": "downloads/offroad-v31/part-20.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-21.bin",
+      "path": "downloads/offroad-v31/part-21.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-22.bin",
+      "path": "downloads/offroad-v31/part-22.bin",
       "size": 3000000
     },
     {
-      "path": "downloads/offroad-v29/part-23.bin",
-      "size": 3000000
-    },
-    {
-      "path": "downloads/offroad-v29/part-24.bin",
-      "size": 3000000
-    },
-    {
-      "path": "downloads/offroad-v29/part-25.bin",
-      "size": 697889
+      "path": "downloads/offroad-v31/part-23.bin",
+      "size": 86997
     }
   ]
 },
@@ -155,10 +149,232 @@ const LOCAL_APPS={
     ]
   }
 };
+const OFFROAD_HISTORY={
+  "28": {
+    "file": "AmiriOffroad-LocalTest-v28.apk",
+    "size": 74628002,
+    "etag": "ede3dfb2739e2ee4f28151dc8bf4b0f648fd3fcf33487804b1b7718d483f3dd6",
+    "parts": [
+      {
+        "path": "downloads/offroad-v28/part-0.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-1.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-2.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-3.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-4.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-5.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-6.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-7.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-8.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-9.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-10.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-11.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-12.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-13.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-14.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-15.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-16.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-17.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-18.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-19.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-20.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-21.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-22.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-23.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v28/part-24.bin",
+        "size": 2628002
+      }
+    ],
+    "stream": true
+  },
+  "29": {
+    "file": "AmiriOffroad-LocalTest-v29.apk",
+    "size": 75697889,
+    "etag": "181b2e413839916d283e1e507f5547aad3d8551622b39c193feb78fc7473c430",
+    "stream": true,
+    "parts": [
+      {
+        "path": "downloads/offroad-v29/part-0.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-1.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-2.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-3.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-4.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-5.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-6.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-7.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-8.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-9.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-10.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-11.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-12.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-13.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-14.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-15.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-16.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-17.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-18.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-19.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-20.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-21.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-22.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-23.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-24.bin",
+        "size": 3000000
+      },
+      {
+        "path": "downloads/offroad-v29/part-25.bin",
+        "size": 697889
+      }
+    ]
+  }
+};
 async function localDownload(request,env,item){
   if(!["GET","HEAD"].includes(request.method))return new Response("Method not allowed",{status:405,headers:{Allow:"GET, HEAD"}});
   const etag='"'+item.etag+'"',size=item.size;
-  const h=new Headers({"Content-Type":"application/vnd.android.package-archive","Content-Disposition":'attachment; filename="'+item.file+'"',"Accept-Ranges":"bytes","ETag":etag,"Cache-Control":"public, max-age=3600, no-transform","X-Content-Type-Options":"nosniff"});
+  const h=new Headers({"Content-Type":item.mime||"application/vnd.android.package-archive","Content-Disposition":'attachment; filename="'+item.file+'"',"Accept-Ranges":"bytes","ETag":etag,"Cache-Control":"public, max-age=3600, no-transform","X-Content-Type-Options":"nosniff"});
   let start=0,end=size-1,range=request.headers.get("Range"),ifRange=request.headers.get("If-Range"),status=200;
   if(range&&(!ifRange||ifRange===etag)){
     const match=/^bytes=(\d*)-(\d*)$/.exec(range);
@@ -171,7 +387,7 @@ async function localDownload(request,env,item){
   }
   h.set("Content-Length",String(end-start+1));
   if(request.method==="HEAD")return new Response(null,{status,headers:h});
-  if(item===LOCAL_APPS.offroad){
+  if(item.stream){
     const stream=new FixedLengthStream(end-start+1);
     const writer=stream.writable.getWriter();
     async function sendParts(){
@@ -183,9 +399,9 @@ async function localDownload(request,env,item){
           if(first>end)break;
           if(base<=start)continue;
           const response=await env.ASSETS.fetch(new Request(new URL("/"+part.path,request.url)));
-          if(!response.ok)throw Error("Missing APK part");
+          if(!response.ok)throw Error("Missing release part");
           const bytes=new Uint8Array(await response.arrayBuffer());
-          if(bytes.length!==part.size)throw Error("Wrong APK part size");
+          if(bytes.length!==part.size)throw Error("Wrong release part size");
           await writer.write(bytes.subarray(Math.max(0,start-first),Math.min(part.size,end-first+1)));
         }
         await writer.close();
@@ -210,6 +426,12 @@ async function localDownload(request,env,item){
   }catch(e){return new Response("Download temporarily unavailable",{status:503,headers:{"Retry-After":"3","Cache-Control":"no-store"}})}
 }
 export async function onRequest({ request, params, env }) {
+  const v=new URL(request.url).searchParams.get("v");
+  if(params.app==="offroad" && v && v!=="31"){
+    if(Object.hasOwn(OFFROAD_HISTORY,v))return localDownload(request,env,OFFROAD_HISTORY[v]);
+    return new Response("Version not available",{status:404,headers:{"Cache-Control":"no-store"}});
+  }
+  if(params.app==="offroad-windows" && v && v!=="31")return new Response("Version not available",{status:404,headers:{"Cache-Control":"no-store"}});
   if(Object.hasOwn(LOCAL_APPS,params.app))return localDownload(request,env,LOCAL_APPS[params.app]);
   const item = Object.hasOwn(APPS,params.app)?APPS[params.app]:null;
   if (!item) return new Response("Not found", {status:404});
