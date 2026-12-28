@@ -715,9 +715,12 @@ async function localDownload(request,env,item){
     return new Response(out,{status,headers:h});
   }catch(e){return new Response("Download temporarily unavailable",{status:503,headers:{"Retry-After":"3","Cache-Control":"no-store"}})}
 }
+// Preserve immutable previous downloads and serve the confirmed current release by default.
+OFFROAD_HISTORY["32"]=LOCAL_APPS.offroad;
+LOCAL_APPS.offroad=OFFROAD_HISTORY["33"];
 export async function onRequest({ request, params, env }) {
   const v=new URL(request.url).searchParams.get("v");
-  if(params.app==="offroad" && v && v!=="32"){
+  if(params.app==="offroad" && v && v!=="33"){
     if(Object.hasOwn(OFFROAD_HISTORY,v))return localDownload(request,env,OFFROAD_HISTORY[v]);
     return new Response("Version not available",{status:404,headers:{"Cache-Control":"no-store"}});
   }

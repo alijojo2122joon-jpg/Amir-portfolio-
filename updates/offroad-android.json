@@ -1,10 +1,10 @@
 {
   "enabled": true,
   "packageId": "com.amiri.offroadnative.localtest",
-  "versionCode": 32,
-  "versionName": "0.32",
-  "sizeBytes": 71650713,
-  "sha256": "af6b1bdc557fed0e15408f992d98618333c4f15a714d56d49a893712e7711629",
-  "downloadUrl": "https://econogreenapps.pages.dev/download/offroad?v=32",
-  "notes": "Redesigned FourRunner cabin and overland accessories, flex flag and antenna, smaller lake and tunnel cobbles, steering response, and Alpine final changes."
+  "versionCode": 33,
+  "versionName": "0.33",
+  "sizeBytes": 129802824,
+  "sha256": "5e2601f35efd342a1222384d46d09cf9609e65530aa3b33cd4d147808fb2f804",
+  "downloadUrl": "https://econogreenapps.pages.dev/download/offroad?v=33",
+  "notes": "Echo City final night map: cinematic fog, abandoned city ambience, glowing fixtures, flooded roads and physical obstacles, improved vehicle controls and headlights, bidirectional land streaming and loading."
 }
