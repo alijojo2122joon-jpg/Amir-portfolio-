@@ -71,7 +71,7 @@
         if(signal.aborted)throw abortError();
         if(writer){await writer.close();writer=null}
         if(!saveHandle){
-          const file=dir?await (await dir.getFileHandle(temp)).getFile():new Blob(parts,{type:'application/vnd.android.package-archive'});
+          const file=dir?await (await dir.getFileHandle(temp)).getFile():new Blob(parts,{type:link.dataset.mime||'application/vnd.android.package-archive'});
           if(file.size!==total)throw fail('Incomplete file');
           const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=link.dataset.name;document.body.append(a);a.click();a.remove();
           const savedDir=dir,savedTemp=temp;dir=null;temp=null;

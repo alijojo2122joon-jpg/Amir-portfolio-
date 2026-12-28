@@ -724,7 +724,238 @@ export async function onRequest({ request, params, env }) {
     if(Object.hasOwn(OFFROAD_HISTORY,v))return localDownload(request,env,OFFROAD_HISTORY[v]);
     return new Response("Version not available",{status:404,headers:{"Cache-Control":"no-store"}});
   }
-  if(params.app==="offroad-windows" && v && v!=="31")return new Response("Version not available",{status:404,headers:{"Cache-Control":"no-store"}});
+  if(params.app==="offroad-windows"){
+    if(v && v!=="34")return new Response("Version not available",{status:404,headers:{"Cache-Control":"no-store"}});
+    return localDownload(request,env,{
+  "file": "AmiriOffroad-Windows-v34-x64.zip",
+  "size": 163292965,
+  "etag": "26ad65df961689fdd7244aa3a867f8d9a351901e269f354da05192cde6ba477f",
+  "mime": "application/zip",
+  "stream": true,
+  "parts": [
+    {
+      "path": "downloads/offroad-windows-v34/part-0.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-1.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-2.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-3.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-4.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-5.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-6.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-7.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-8.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-9.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-10.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-11.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-12.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-13.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-14.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-15.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-16.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-17.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-18.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-19.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-20.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-21.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-22.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-23.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-24.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-25.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-26.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-27.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-28.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-29.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-30.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-31.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-32.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-33.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-34.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-35.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-36.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-37.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-38.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-39.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-40.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-41.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-42.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-43.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-44.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-45.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-46.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-47.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-48.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-49.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-50.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-51.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-52.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-53.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-windows-v34/part-54.bin",
+      "size": 1292965
+    }
+  ]
+});
+  }
   if(Object.hasOwn(LOCAL_APPS,params.app))return localDownload(request,env,LOCAL_APPS[params.app]);
   const item = Object.hasOwn(APPS,params.app)?APPS[params.app]:null;
   if (!item) return new Response("Not found", {status:404});
