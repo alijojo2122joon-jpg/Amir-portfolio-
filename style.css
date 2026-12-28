@@ -399,7 +399,7 @@ html.download-priority .hero::before,html.download-priority .hero-sweep,html.dow
   100%{transform:rotate(355deg) scale(1)}
 }
 @keyframes hero-fly-zap{0%,61.9%{opacity:0;transform:scale(.25)}62.3%{opacity:1;transform:scale(1)}62.8%{opacity:.15;transform:scale(.7)}63.3%{opacity:.95;transform:scale(.88)}64.5%,100%{opacity:0;transform:scale(.2)}}
-html.download-priority .hero-lamp-scene *,html.media-priority .hero-lamp-scene *,html.document-hidden .hero-lamp-scene *,html.performance-lite .hero-lamp-scene *{animation-play-state:paused!important;will-change:auto}
+html.download-priority .hero-lamp-scene *,html.media-priority .hero-lamp-scene *,html.document-hidden .hero-lamp-scene *{animation-play-state:paused!important;will-change:auto}
 @media(prefers-reduced-motion:reduce){.hero-lamp-scene *{animation:none!important;will-change:auto}.hero-fly-path,.hero-fly-spark{display:none!important}}
 .asset-model-credit{font-size:11px;color:#a9b3c9;line-height:1.5}.asset-model-credit a{text-decoration:underline;text-underline-offset:3px}
 
