@@ -833,38 +833,41 @@
   document.addEventListener('visibilitychange',()=>{syncMotion();pulseBudget();if(!document.hidden)schedule()});syncMotion();
   document.fonts?.ready.then(schedule).catch(()=>{});
 })();
-/* User-provided music: starts only after a trusted interaction; optionally mute it.
-   Native audio streams on demand, and stops while promotional videos play. */
+/* Existing soundtrack: attempt audible playback 3 seconds after arrival.
+   If browser autoplay is blocked, retry immediately on the next trusted gesture.
+   Explicit mute persists; promotional videos and downloads temporarily pause music. */
 (()=>{
   const audio=document.getElementById('background-music'),button=document.getElementById('background-music-toggle');
   if(!audio||!button)return;
-  let enabled=true,interacted=false,played=false,pending=false,musicExplicit=false,musicTimer=0;
+  let enabled=true,pending=false,delayElapsed=false,explicit=false;
   try{enabled=localStorage.getItem('econogreen-music')!=='off'}catch(_){}
-  audio.volume=.9; // Source is already reduced by 15 dB.
+  audio.volume=.9;
   const media=[...document.querySelectorAll('video')];
   const otherPlaying=()=>media.some(v=>!v.paused&&!v.ended),downloadBusy=()=>!!document.querySelector('a[data-apk][aria-busy=true]');
-  const connection=navigator.connection;
-  const weakConnection=()=>connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType)||(connection?.downlink>0&&connection.downlink<.18);
-  function update(){button.setAttribute('aria-pressed',String(enabled));button.classList.toggle('is-playing',!audio.paused);button.title=enabled?'Music · A Long Time Ago — Peder B. Helland (tap to mute)':'Music off (tap to play)'}
+  function update(){button.setAttribute('aria-pressed',String(enabled));button.classList.toggle('is-playing',!audio.paused);button.title=enabled?'Background music on · tap to mute':'Music off · tap to play'}
   function start(){
-    if(!enabled||!interacted||otherPlaying()||downloadBusy()||document.hidden||pending||!audio.paused||(!musicExplicit&&!played&&weakConnection()))return;
+    if(!enabled||(!delayElapsed&&!explicit)||otherPlaying()||downloadBusy()||document.hidden||pending||!audio.paused)return;
     if(!audio.getAttribute('src')&&audio.dataset.src)audio.src=audio.dataset.src;
-    pending=true;audio.play().then(()=>{played=true}).catch(()=>{}).finally(()=>{pending=false;update()})
+    pending=true;
+    try{Promise.resolve(audio.play()).then(()=>{if(!enabled||otherPlaying()||downloadBusy()||document.hidden)audio.pause()}).catch(()=>{}).finally(()=>{pending=false;update()})}
+    catch(_){pending=false;update()}
   }
   function stop(){audio.pause();update()}
   function remember(){try{localStorage.setItem('econogreen-music',enabled?'on':'off')}catch(_){}}
   button.addEventListener('click',()=>{
-    musicExplicit=true;interacted=true;
-    if(!enabled||(!played&&audio.paused)){enabled=true;remember();start()}else{enabled=false;remember();stop()}update();
+    enabled=!enabled;explicit=enabled;remember();
+    if(enabled)start();else stop();update();
   });
   function gesture(e){
+    if(!e.isTrusted)return;
     if(e.target instanceof Element&&e.target.closest('#background-music-toggle,video,a[data-apk]'))return;
-    if(weakConnection()&&!played&&!musicExplicit)return;
-    interacted=true;if(!played){clearTimeout(musicTimer);musicTimer=setTimeout(start,850)}else start();
+    if(delayElapsed)start(); // Call inside the trusted event, not a delayed callback.
   }
   document.addEventListener('pointerdown',gesture,{passive:true});
   document.addEventListener('touchend',gesture,{passive:true});
+  document.addEventListener('click',gesture,{passive:true});
   document.addEventListener('keydown',gesture);
+  setTimeout(()=>{delayElapsed=true;start()},Math.max(0,3000-performance.now()));
   for(const v of media){v.addEventListener('play',stop);for(const event of ['pause','ended','emptied'])v.addEventListener(event,start)}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else start()});
   for(const event of ['play','pause','ended','error'])audio.addEventListener(event,update);
