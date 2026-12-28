@@ -734,60 +734,32 @@ export async function onRequest({ request, params, env }) {
   "stream": true,
   "parts": [
     {
-      "path": "downloads/offroad-windows-v34/part-0.bin",
-      "size": 3000000
+      "path": "downloads/offroad-windows-v34/merged-0.bin",
+      "size": 6000000
     },
     {
-      "path": "downloads/offroad-windows-v34/part-1.bin",
-      "size": 3000000
+      "path": "downloads/offroad-windows-v34/merged-1.bin",
+      "size": 6000000
     },
     {
-      "path": "downloads/offroad-windows-v34/part-2.bin",
-      "size": 3000000
+      "path": "downloads/offroad-windows-v34/merged-2.bin",
+      "size": 6000000
     },
     {
-      "path": "downloads/offroad-windows-v34/part-3.bin",
-      "size": 3000000
+      "path": "downloads/offroad-windows-v34/merged-3.bin",
+      "size": 6000000
     },
     {
-      "path": "downloads/offroad-windows-v34/part-4.bin",
-      "size": 3000000
+      "path": "downloads/offroad-windows-v34/merged-4.bin",
+      "size": 6000000
     },
     {
-      "path": "downloads/offroad-windows-v34/part-5.bin",
-      "size": 3000000
+      "path": "downloads/offroad-windows-v34/merged-5.bin",
+      "size": 6000000
     },
     {
-      "path": "downloads/offroad-windows-v34/part-6.bin",
-      "size": 3000000
-    },
-    {
-      "path": "downloads/offroad-windows-v34/part-7.bin",
-      "size": 3000000
-    },
-    {
-      "path": "downloads/offroad-windows-v34/part-8.bin",
-      "size": 3000000
-    },
-    {
-      "path": "downloads/offroad-windows-v34/part-9.bin",
-      "size": 3000000
-    },
-    {
-      "path": "downloads/offroad-windows-v34/part-10.bin",
-      "size": 3000000
-    },
-    {
-      "path": "downloads/offroad-windows-v34/part-11.bin",
-      "size": 3000000
-    },
-    {
-      "path": "downloads/offroad-windows-v34/part-12.bin",
-      "size": 3000000
-    },
-    {
-      "path": "downloads/offroad-windows-v34/part-13.bin",
-      "size": 3000000
+      "path": "downloads/offroad-windows-v34/merged-6.bin",
+      "size": 6000000
     },
     {
       "path": "downloads/offroad-windows-v34/part-14.bin",
