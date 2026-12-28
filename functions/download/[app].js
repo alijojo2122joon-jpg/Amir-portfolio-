@@ -150,6 +150,191 @@ const LOCAL_APPS={
   }
 };
 const OFFROAD_HISTORY={
+  "33": {
+  "file": "AmiriOffroad-v33.apk",
+  "size": 129802824,
+  "etag": "5e2601f35efd342a1222384d46d09cf9609e65530aa3b33cd4d147808fb2f804",
+  "mime": "application/vnd.android.package-archive",
+  "stream": true,
+  "parts": [
+    {
+      "path": "downloads/offroad-v33/part-0.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-1.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-2.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-3.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-4.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-5.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-6.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-7.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-8.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-9.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-10.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-11.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-12.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-13.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-14.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-15.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-16.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-17.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-18.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-19.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-20.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-21.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-22.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-23.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-24.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-25.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-26.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-27.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-28.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-29.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-30.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-31.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-32.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-33.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-34.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-35.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-36.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-37.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-38.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-39.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-40.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-41.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-42.bin",
+      "size": 3000000
+    },
+    {
+      "path": "downloads/offroad-v33/part-43.bin",
+      "size": 802824
+    }
+  ]
+},
   "28": {
     "file": "AmiriOffroad-LocalTest-v28.apk",
     "size": 74628002,
