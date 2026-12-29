@@ -1,0 +1,132 @@
+{
+  "file": "AmiriOffroad-Windows-v36-x64.zip",
+  "size": 182875052,
+  "etag": "e4a547bf772f6824b91608bc212f619f7fba19e59406d2724a1e6065d3328fca",
+  "targetVersionCode": 36,
+  "parts": [
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-000.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-001.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-002.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-003.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-004.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-005.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-006.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-007.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-008.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-009.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-010.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-011.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-012.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-013.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-014.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-015.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-016.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-017.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-018.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-019.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-020.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-021.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-022.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-023.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-024.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-025.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-026.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-027.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-028.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-029.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-releases/windows/v36/part-030.bin",
+      "size": 2875052
+    }
+  ]
+}
