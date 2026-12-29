@@ -755,6 +755,7 @@ export async function onRequest({ request, params, env }) {
   const v=new URL(request.url).searchParams.get("v");
   if(params.app==="offroad"&&v==="37")return stagedVersions(request,env,params.app);
   if(params.app==="offroad"&&v==="38")return stagedVersions(request,env,params.app);
+  if(params.app==="offroad-windows"&&v==="38")return stagedVersions(request,env,params.app);
   if(params.app==="offroad" && v && v!=="33"){
     if(Object.hasOwn(OFFROAD_HISTORY,v))return localDownload(request,env,OFFROAD_HISTORY[v]);
     return new Response("Version not available",{status:404,headers:{"Cache-Control":"no-store"}});
