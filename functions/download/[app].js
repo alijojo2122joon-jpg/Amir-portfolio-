@@ -757,6 +757,7 @@ export async function onRequest({ request, params, env }) {
   if(params.app==="offroad"&&v==="38")return stagedVersions(request,env,params.app);
   if(params.app==="offroad"&&v==="40")return stagedVersions(request,env,params.app);
   if(params.app==="offroad-windows"&&v==="38")return stagedVersions(request,env,params.app);
+  if(params.app==="offroad-windows"&&v==="40")return stagedVersions(request,env,params.app);
   if(params.app==="offroad" && v && v!=="33"){
     if(Object.hasOwn(OFFROAD_HISTORY,v))return localDownload(request,env,OFFROAD_HISTORY[v]);
     return new Response("Version not available",{status:404,headers:{"Cache-Control":"no-store"}});
