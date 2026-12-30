@@ -1,0 +1,49 @@
+{
+  "file": "AmiriOffroad-v40-from38.amapd",
+  "size": 54705749,
+  "etag": "96fc5bbf050f2a54857b0fbfbe4ca64e7586f906001653838bb3d94d0c17091b",
+  "targetVersionCode": 40,
+  "baseVersionCode": 38,
+  "parts": [
+    {
+      "path": "downloads/offroad-deltas/android/v40-from38/part-000.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-deltas/android/v40-from38/part-001.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-deltas/android/v40-from38/part-002.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-deltas/android/v40-from38/part-003.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-deltas/android/v40-from38/part-004.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-deltas/android/v40-from38/part-005.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-deltas/android/v40-from38/part-006.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-deltas/android/v40-from38/part-007.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-deltas/android/v40-from38/part-008.bin",
+      "size": 6000000
+    },
+    {
+      "path": "downloads/offroad-deltas/android/v40-from38/part-009.bin",
+      "size": 705749
+    }
+  ]
+}

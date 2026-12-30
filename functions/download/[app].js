@@ -734,7 +734,7 @@ async function stagedVersions(request,env,app,defaultVersion=null) {
     if(response.status===404||response.status===410||response.ok&&/text\/html/i.test(response.headers.get("Content-Type")||""))return new Response("Release not available",{status:404,headers:{"Cache-Control":"no-store"}});
     if(!response.ok)throw Error("Release metadata fetch failed");
     item=await response.json();
-    const ext=kind==="windows"?".zip":isDelta?".amdelta":".apk";
+    const ext=kind==="windows"?".zip":isDelta?(v==="40"&&from==="38"?".amapd":".amdelta"):".apk";
     if(!item||typeof item.file!=="string"||!item.file.endsWith(ext)||!/^[A-Za-z0-9._-]+$/.test(item.file)||
       !/^[a-f0-9]{64}$/.test(item.etag)||!Number.isSafeInteger(item.size)||item.size<=0||item.size>524288000||
       item.targetVersionCode!==Number(v)||(isDelta&&item.baseVersionCode!==Number(from))||!Array.isArray(item.parts)||!item.parts.length||item.parts.length>180)
@@ -756,6 +756,7 @@ export async function onRequest({ request, params, env }) {
   if(params.app==="offroad"&&v==="37")return stagedVersions(request,env,params.app);
   if(params.app==="offroad"&&v==="38")return stagedVersions(request,env,params.app);
   if(params.app==="offroad"&&v==="40")return stagedVersions(request,env,params.app);
+  if(params.app==="offroad-android-delta"&&v==="40"&&new URL(request.url).searchParams.get("from")==="38")return stagedVersions(request,env,params.app);
   if(params.app==="offroad-windows"&&v==="38")return stagedVersions(request,env,params.app);
   if(params.app==="offroad-windows"&&v==="40")return stagedVersions(request,env,params.app);
   if(params.app==="offroad" && v && v!=="33"){
