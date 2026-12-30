@@ -1,0 +1,22 @@
+/* Multi-lane PCB bundles with individually connected pins on every small control. */
+.circuit-host{isolation:isolate}
+.circuit-local{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:layout style;isolation:isolate}
+.circuit-track{stroke-width:1.16;opacity:.64}
+.circuit-track.wire-alt{opacity:.43;stroke-width:.92}
+.circuit-branch{opacity:.57;stroke-width:1}
+.circuit-node{opacity:.92;stroke-width:.85}
+.circuit-halo{stroke-width:5.1;opacity:.35}
+.circuit-pulse{stroke-width:1.8;opacity:1}
+.circuit-pulse.secondary-pulse,.circuit-halo.secondary-pulse{animation-delay:calc(var(--pulse-delay,0s) - 1.5s);stroke-dasharray:4 96}
+.circuit-route.local-route .circuit-track{stroke-width:.83;opacity:.68}
+.circuit-route.local-route .circuit-track.wire-alt{stroke-width:.72;opacity:.39}
+.circuit-route.local-route .circuit-pulse{stroke-width:1.3}
+.circuit-route.local-route .circuit-halo{stroke-width:3.8;opacity:.28}
+@media(max-width:800px){.circuit-track{stroke-width:1;opacity:.67}.circuit-track.wire-alt{stroke-width:.8;opacity:.43}.circuit-halo{stroke-width:4;opacity:.29}.circuit-pulse{stroke-width:1.6}.circuit-halo.secondary-pulse{display:none}}
+html.performance-lite .circuit-halo,html.performance-lite .secondary-pulse{display:none!important}
+@media(prefers-reduced-motion:reduce){.circuit-halo,.circuit-pulse{display:none!important}}
+
+.circuit-pins{fill:#142c3a;stroke:var(--wire);stroke-width:.7;opacity:.84;vector-effect:non-scaling-stroke}
+
+.circuit-track{opacity:.75}.circuit-track.wire-alt{opacity:.52}.circuit-route.local-route .circuit-track{opacity:.75}.circuit-route.local-route .circuit-track.wire-alt{opacity:.50}.circuit-node{opacity:.98}
+

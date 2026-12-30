@@ -1,0 +1,14 @@
+/* Lightweight optical accents: composite-only motion, no canvas or video backgrounds. */
+.primary,.download{position:relative;overflow:hidden;isolation:isolate}
+.primary::before,.download::before{content:"";position:absolute;inset:-50% auto -50% -45%;width:32%;background:linear-gradient(90deg,transparent,#fff6,transparent);transform:translateX(-40%) skewX(-22deg);pointer-events:none;opacity:0;z-index:-1;transition:transform .75s cubic-bezier(.22,.8,.25,1),opacity .2s}
+@media(hover:hover){.primary:hover::before,.download:hover::before{transform:translateX(520%) skewX(-22deg);opacity:1}}
+.primary:focus-visible::before,.download:focus-visible::before,.primary:active::before,.download:active::before{transform:translateX(520%) skewX(-22deg);opacity:1}
+.hero-image::before{content:"";position:absolute;z-index:2;top:0;left:0;width:45%;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,#81ecff,#d9d4ff,transparent);box-shadow:0 0 12px #7eefff;animation:saber-trace 7s ease-in-out infinite;opacity:.72}
+@keyframes saber-trace{0%,100%{transform:translateX(-100%);opacity:0}12%{opacity:.8}65%{transform:translateX(225%);opacity:.9}76%{opacity:0}99%{transform:translateX(225%);opacity:0}}
+.float::before{content:"";position:absolute;pointer-events:none;top:12%;bottom:12%;left:-13px;width:16px;background:linear-gradient(90deg,transparent,#b7e7ff55,transparent);border-radius:50%;transform:skewY(-10deg);animation:subtle-smear 5.5s ease-in-out infinite;opacity:.25}
+@keyframes subtle-smear{0%,100%{transform:scaleX(.25) translateY(0);opacity:.1}50%{transform:scaleX(1.2) translateY(4px);opacity:.52}}
+@media (prefers-reduced-motion:reduce){.hero-image::before,.float::before,.primary::before,.download::before{animation:none!important;transition:none!important;display:none}}
+@media (max-width:800px){.hero-image::before{animation-duration:9s}.float::before{display:none}}
+
+.promo-section{margin-top:14px}.promo-section h4{margin:0 0 8px;font-size:14px;font-weight:760;color:#d3dcf3}.promo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.promo-video{margin:0}.promo-video video{aspect-ratio:9/16;max-height:440px;object-fit:contain;width:100%;height:auto}.promo-video .media-label{font-size:10px}.promo-section{content-visibility:auto;contain-intrinsic-size:auto 330px}
+

@@ -1,0 +1,12 @@
+/* A brief directional stretch/trail (CC Smear-inspired), not a static glow. */
+.hero-copy h1{animation:headline-smear-in .66s cubic-bezier(.2,.74,.2,1) both;transform-origin:50% 95%}
+@keyframes headline-smear-in{0%{opacity:0;transform:translate3d(0,25px,0) scaleY(1.20) skewY(-1.4deg)}43%{opacity:1;transform:translate3d(0,-3px,0) scaleY(.965)}100%{opacity:1;transform:translate3d(0,0,0) scaleY(1)}}
+.float{isolation:isolate}
+.float::before{display:block;content:"";position:absolute;left:7%;right:7%;top:auto;bottom:-36%;height:55%;width:auto;z-index:-1;pointer-events:none;border-radius:0 0 50% 50%;background:repeating-linear-gradient(90deg,#a0d3f500 0 13%,#c2efff30 15%,#76e1ed4d 22%,#a0d3f500 31%);opacity:0;transform:scaleY(.15);transform-origin:50% 0%;animation:velocity-smear 5.5s ease-in-out infinite;animation-play-state:paused}
+.hero.effects-active .float::before{animation-play-state:running}
+@keyframes velocity-smear{0%,100%{opacity:.04;transform:scaleY(.18)}19%{opacity:.75;transform:translateY(4px) scaleY(1.5)}43%{opacity:.09;transform:scaleY(.38)}64%{opacity:.55;transform:translateY(2px) scaleY(1.15)}82%{opacity:.04;transform:scaleY(.15)}}
+.app-card.reveal-ready.revealed::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;border-bottom:3px solid #9aeaff80;background:linear-gradient(0deg,#83e9ff35,transparent 28%);transform-origin:50% 15%;animation:card-motion-smear .57s cubic-bezier(.14,.75,.22,1) both}
+@keyframes card-motion-smear{0%{opacity:.9;transform:translate3d(0,10px,0) scaleY(1.08)}55%{opacity:.28;transform:translate3d(0,3px,0) scaleY(1.03)}100%{opacity:0;transform:none}}
+@media(max-width:800px){.hero::before{inset:-35px -18px -4px;background:radial-gradient(ellipse at 91% 0%,#b4eeff44,transparent 50%),conic-gradient(from 177deg at 91% 0%,transparent 3deg,#b1e9ff58 10deg,transparent 18deg,transparent 25deg,#b1e9ff49 31deg,transparent 40deg,transparent 48deg,#c0f9ff36 54deg,transparent 64deg,transparent 360deg)}.hero h1 span,.hero h1 em{animation-duration:7.1s}.hero-sweep{width:39%}.float::before{height:45%;bottom:-30%}}
+@media(prefers-reduced-motion:reduce){.hero::before,.hero-sweep,.primary::after,.download::after,.float::before,.app-card.reveal-ready.revealed::after{animation:none!important;will-change:auto}.hero::before{opacity:.53}.hero-sweep,.primary::after,.download::after,.float::before,.app-card.reveal-ready.revealed::after{display:none!important}.hero-copy h1,.hero h1 span,.hero h1 em{animation:none!important;opacity:1;transform:none;background-position:100% center}}
+

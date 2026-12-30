@@ -1,0 +1,5 @@
+/* Labels inside pills are plain text, never a nested pill. */
+.feature-tags>.feature-tag-label,.feature-tags>span>.energy-label{background:transparent;border:none;box-shadow:none;border-radius:0;padding:0;margin:0;font:inherit;letter-spacing:inherit}
+.tech-tile{background-color:transparent}
+@media(min-width:801px){.tech-tile.t3{background-image:url(media/tech-3.webp)}}
+

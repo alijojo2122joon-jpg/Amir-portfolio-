@@ -1,0 +1,7 @@
+/* Keep the successful Light Sweep clipped to the real button, not the drips. */
+.primary.fluid-button::after,.download.fluid-button::after{display:none!important}
+.fluid-light{position:absolute;inset:0;overflow:hidden;z-index:2;pointer-events:none;border-radius:inherit}
+.fluid-light::after{content:"";position:absolute;inset:-45% auto -45% -65%;width:50%;background:linear-gradient(90deg,transparent,#e2faff17 22%,#fff9 47%,#d8ffffbd 50%,#fff2 57%,transparent 85%);opacity:0;transform:translate3d(0,0,0) skewX(-24deg);pointer-events:none}
+.hero.effects-active .primary .fluid-light::after{animation:button-light-sweep 5.2s ease-in-out infinite}
+.download:focus-visible .fluid-light::after,.download:active .fluid-light::after{animation:button-hover-sweep .85s ease-out both}
+@media(hover:hover){.download:hover .fluid-light::after{animation:button-hover-sweep .85s ease-out both}}

@@ -1,0 +1,26 @@
+/* Winter droplets: independently timed neck growth, physical detachment and fall.
+   Each neck overlaps the actual surface with the exact same fill; no detached glow. */
+.fluid-contour .fluid-body{animation:none!important}
+.fluid-contour .drip-neck{stroke:none;animation:drip-neck-grow var(--period,5.4s) linear infinite;animation-delay:var(--delay,0s);animation-play-state:paused}
+.fluid-contour .fall-drop{opacity:0;stroke:#d5e9f66e;stroke-width:.6;animation:drip-fall var(--period,5.4s) linear infinite;animation-delay:var(--delay,0s);animation-play-state:paused;transform-origin:50% 0}
+.hero.effects-active .float .drip-neck,.hero.effects-active .float .fall-drop{animation-play-state:running}
+@keyframes drip-neck-grow{
+  0%,8%,100%{d:path("M-10 93 C-8 95 -5 98 -4 98 C-3 99 -8 99 0 99 C8 99 3 99 4 98 C5 98 8 95 10 93 Z")}
+  25%{d:path("M-10 93 C-8 99 -5 104 -4 111 C-4 120 -8 128 0 130 C8 128 4 120 4 111 C5 104 8 99 10 93 Z")}
+  43%{d:path("M-10 93 C-8 99 -5 104 -3 111 C-2 129 -9 145 0 153 C9 145 2 129 3 111 C5 104 8 99 10 93 Z")}
+  49%{d:path("M-10 93 C-8 99 -2 100 -1 104 C-1 107 -1 111 0 115 C1 111 1 107 1 104 C2 100 8 99 10 93 Z")}
+  54%{d:path("M-10 93 C-8 95 -5 98 -4 98 C-3 99 -8 99 0 99 C8 99 3 99 4 98 C5 98 8 95 10 93 Z")}
+}
+@keyframes drip-fall{
+  0%,42%{opacity:0;transform:translate3d(0,0,0)}
+  43%{opacity:1;transform:translate3d(0,-8px,0)}
+  51%{opacity:1;transform:translate3d(0,7px,0)}
+  65%{opacity:.96;transform:translate3d(0,62px,0)}
+  80%,99%{opacity:0;transform:translate3d(0,155px,0)}
+  100%{opacity:0;transform:translate3d(0,0,0)}
+}
+.fluid-button .drip-neck,.fluid-button .fall-drop{animation:none}
+.fluid-button.fluid-pressed .drip-neck{animation:drip-neck-grow 1.28s linear both;animation-delay:var(--press-delay,0s)}
+.fluid-button.fluid-pressed .fall-drop{animation:drip-fall 1.28s linear both;animation-delay:var(--press-delay,0s)}
+@media(prefers-reduced-motion:reduce){.fluid-contour .drip-neck,.fluid-contour .fall-drop{display:none!important}}
+

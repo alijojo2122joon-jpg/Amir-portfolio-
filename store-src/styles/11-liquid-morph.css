@@ -1,0 +1,9 @@
+/* Liquid surface morph: the glass contour itself stretches into connected drips. */
+.float::before,.app-card.reveal-ready.revealed::after{display:none!important;animation:none!important}
+.float.fluid-badge{background:transparent!important;border-color:transparent;box-shadow:none;overflow:visible;isolation:isolate}
+.fluid-contour{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:-1}
+.fluid-contour path{stroke:#d9eaff80;stroke-width:1.4;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.hero.effects-active .float.fluid-badge .fluid-contour path{animation-play-state:running}
+.primary.fluid-button,.download.fluid-button,.chip.fluid-button{overflow:visible;isolation:isolate;position:relative}
+.fluid-button>.fluid-contour{opacity:0;inset:0;transition:opacity .14s ease}
+.fluid-button.fluid-pressed>.fluid-contour{opacity:1}

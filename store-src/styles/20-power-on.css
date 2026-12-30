@@ -1,0 +1,25 @@
+/* Power-on entrance: no background downloads or flashing video are needed. */
+.power-intro{display:none;position:fixed;inset:0;z-index:9999;place-items:center;overflow:hidden;background:#02050a;isolation:isolate}
+.power-waiting .power-intro:not([hidden]),.power-activating .power-intro:not([hidden]){display:grid}
+.power-waiting,.power-waiting body{overflow:hidden!important}
+.power-waiting body>:not(.power-intro):not(script){visibility:hidden}
+.power-waiting .hero::before,.power-waiting .hero h1 span,.power-waiting .hero h1 em,.power-waiting .hero-sweep,.power-waiting .hero-image::before,.power-waiting .float,.power-waiting .fluid-contour path,.power-waiting .circuit-halo,.power-waiting .circuit-pulse,.power-waiting .winter-snowfall::before,.power-waiting .winter-snowfall::after{animation-play-state:paused!important}
+.power-intro::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at center,#123248 0%,#07131e 24%,#02050a 65%);opacity:.26;pointer-events:none}
+.power-control{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,46px);border:0;border-radius:22px;background:none;padding:16px 18px;cursor:pointer;color:#a2fff5;outline-offset:9px;max-width:calc(100vw - 24px)}
+.power-word{font:800 clamp(18px,5vw,36px)/1.15 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.085em;text-align:left;white-space:nowrap;color:#c5fff7;text-shadow:0 0 7px #47ece5,0 0 18px #20abae,0 0 34px #1789a8;animation:power-neon-breathe 3.4s ease-in-out infinite}
+@keyframes power-neon-breathe{0%,100%{opacity:.94}25%{opacity:.66}39%{opacity:1}66%{opacity:.8}82%{opacity:1}}
+.power-track{width:clamp(70px,18vw,112px);height:clamp(39px,10vw,56px);border:1px solid #6cc1c4a0;border-radius:999px;background:linear-gradient(145deg,#101c29,#172637);box-shadow:inset 0 2px 9px #000b,0 0 19px #43bfc94b;position:relative;flex:none;display:block}
+.power-knob{width:calc(50% - 3px);height:calc(100% - 6px);position:absolute;left:3px;top:3px;border-radius:50%;display:grid;place-items:center;color:#deedf3;background:linear-gradient(145deg,#d2e2ed,#7a8d9a);box-shadow:0 2px 9px #0009;transform:translateX(0);transition:transform .24s cubic-bezier(.2,.7,.3,1),background .24s}
+.power-knob svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.power-control:hover .power-track{border-color:#a7ffed}
+.power-control:focus-visible{outline:2px solid #65f3ed}
+.power-activating .power-track{background:linear-gradient(110deg,#1dc2b9,#58f0ce);border-color:#e1ffff}
+.power-activating .power-knob{transform:translateX(100%);background:#efffff;color:#164650}
+.power-activating .power-intro{animation:power-intro-reveal .62s cubic-bezier(.16,.72,.3,1) both;pointer-events:none}
+.power-activating .power-intro::before{animation:power-bloom .62s ease-out both}
+.power-activating .power-word{animation:none;opacity:1}
+@keyframes power-intro-reveal{0%,17%{opacity:1}100%{opacity:0}}
+@keyframes power-bloom{0%{opacity:.26}37%{opacity:.72}100%{opacity:0}}
+@media(max-width:360px){.power-control{gap:13px;padding:12px}.power-word{font-size:16px;letter-spacing:.04em}.power-track{width:65px;height:37px}}
+@media(prefers-reduced-motion:reduce){.power-word,.power-activating .power-intro,.power-activating .power-intro::before{animation:none!important}.power-activating .power-intro{opacity:0}.power-knob{transition:none}}
+

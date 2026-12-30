@@ -1,0 +1,6 @@
+/* Smooth movement of the global code texture, synchronized with display refresh. */
+.paper-flow{animation:paper-code-stream 2.2s linear infinite;animation-play-state:paused;transform-box:fill-box}
+.paper-seam.is-visible .paper-flow{animation-play-state:running}
+@keyframes paper-code-stream{from{transform:translateY(0)}to{transform:translateY(-152px)}}
+@media(prefers-reduced-motion:reduce){.paper-flow{animation:none!important}}
+

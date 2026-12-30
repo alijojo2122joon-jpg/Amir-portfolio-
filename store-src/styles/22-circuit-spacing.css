@@ -1,0 +1,6 @@
+/* Final circuit density: deliberate space between just one, two or three wires. */
+.circuit-track{opacity:.64;stroke-width:1.05}.circuit-track.wire-alt{opacity:.48;stroke-width:.94}
+.circuit-route.local-route .circuit-track{opacity:.63;stroke-width:.87}.circuit-route.local-route .circuit-track.wire-alt{opacity:.48;stroke-width:.78}
+.circuit-pulse{stroke-width:1.75}.circuit-halo{stroke-width:4.5;opacity:.31}
+@media(max-width:800px){.circuit-track{stroke-width:.95;opacity:.67}.circuit-halo{stroke-width:3.9;opacity:.30}.circuit-route.local-route .circuit-pulse{stroke-width:1.3}}
+

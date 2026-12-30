@@ -1,0 +1,27 @@
+/* Scroll-first rendering budget: zero large decorative repaints during active scrolling. */
+.hero:not(.effects-active) .float,.hero:not(.effects-active) .hero-image::before,.hero:not(.effects-active) .fluid-contour path{animation-play-state:paused!important}
+html.scroll-priority .hero::before,html.scroll-priority .hero h1 span,html.scroll-priority .hero h1 em,html.scroll-priority .hero-sweep,html.scroll-priority .hero-image::before,html.scroll-priority .float,html.scroll-priority .float .fluid-contour path,html.scroll-priority .primary .fluid-light::after{animation-play-state:paused!important}
+.hero::before,.hero-sweep,.float{will-change:auto}
+.app-card{contain:layout style}
+@media(max-width:800px){
+  .hero h1 span{animation:none;background-position:100% center}
+  .hero h1 em{animation-duration:6.9s}
+  .tech-tile{filter:none}
+  .t3,.t4{filter:blur(1px)}
+  .t5,.t6{filter:blur(2px)}
+  .tech-bg{transform:none}
+  .app-card{box-shadow:inset 1px 1px 1px #d8ddff25,0 8px 20px #0a102d66}
+  .hero::before{animation-duration:14s}
+}
+html.performance-lite .hero h1 span{animation:none}
+html.performance-lite .hero::before{animation:light-ray-budget 10s ease-in-out infinite}
+@keyframes light-ray-budget{0%,100%{opacity:.57}50%{opacity:.9}}
+html.performance-lite .hero-sweep{animation-duration:11s}
+html.performance-lite .float{animation:none}
+html.performance-lite .hero-image::before{animation-duration:10s}
+@media(prefers-reduced-motion:reduce){.fluid-contour path{animation:none!important}.fluid-button>.fluid-contour{display:none!important}}
+
+.primary>.fluid-contour,.download>.fluid-contour,.chip>.fluid-contour,.float>.fluid-contour{width:100%;height:100%;overflow:visible}
+html.performance-lite .hero:not(.effects-active)::before{animation-play-state:paused!important}
+html.scroll-priority .float .fluid-contour path{animation-play-state:paused!important}
+

@@ -1,0 +1,12 @@
+/* Red-hot urban neon in absolute darkness, matching the supplied visual direction. */
+.power-intro{background:#000}
+.power-intro::before{background:none;opacity:0}
+.power-word{font-family:"Arial Narrow","Roboto Condensed","Segoe UI",sans-serif;font-weight:900;font-size:clamp(23px,4.8vw,54px);letter-spacing:.085em;white-space:normal;max-width:390px;color:#ffdc9a;-webkit-text-stroke:.65px #fff2c0;text-shadow:0 0 1px #fff5b9,0 0 4px #ffad36,0 0 9px #ff4e0d,0 0 18px #f52b08,0 0 30px #c01800}
+.power-track{border-color:#b7492bcc;background:linear-gradient(145deg,#110807,#2b1110);box-shadow:inset 0 2px 9px #000,0 0 15px #e137163b}
+.power-knob{background:linear-gradient(145deg,#b4a29b,#6a5551);color:#fbd7bc}
+.power-control:hover .power-track{border-color:#ff9f5f}
+.power-control:focus-visible{outline-color:#ff8e42}
+.power-activating .power-intro::before{background:radial-gradient(ellipse at center,#4ad9fa6c,transparent 68%)}
+@media(max-width:800px){.power-word{font-size:clamp(20px,5.8vw,30px);max-width:210px;letter-spacing:.055em}}
+@media(max-width:360px){.power-word{font-size:clamp(18px,5.3vw,20px);max-width:180px}}
+

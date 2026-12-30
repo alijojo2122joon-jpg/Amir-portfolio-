@@ -1,0 +1,7 @@
+/* A limited number of active circuits; fixed wire bundles stay visible without paint work. */
+.circuit-route:not(.route-visible) .circuit-pulse,.circuit-route:not(.route-visible) .circuit-halo{opacity:0;animation-play-state:paused!important}
+html.scroll-priority .energy-travel,html.scroll-priority .energy-input{animation-play-state:paused!important;filter:none!important}
+@media(max-width:800px){.hero-image::before{animation-duration:10s}.circuit-route .circuit-halo{stroke-width:3.2}.energy-travel{filter:none!important}}
+
+img[data-src]{background:#18253b7a}
+

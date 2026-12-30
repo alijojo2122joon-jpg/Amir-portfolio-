@@ -1,0 +1,7 @@
+/* The music is independent of the small paper-tear sound. */
+.music-toggle{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:31px;padding:4px 10px;border:1px solid #b0e3ee4d;border-radius:11px;background:#17284185;color:#ceeff8;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;line-height:1.1}
+.music-toggle svg{width:16px;height:16px;display:block;stroke:currentColor;stroke-width:1.55;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.music-toggle:hover{background:#324866;color:#fff}.music-toggle[aria-pressed=false]{color:#98a4bb;background:#17213e75}.music-slash{display:none}.music-toggle[aria-pressed=false] .music-slash{display:block}
+.music-toggle.is-playing{color:#9fe8e2;box-shadow:0 0 10px #57d6d52e}
+#background-music{display:none}
+

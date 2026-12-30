@@ -1,0 +1,22 @@
+/* PCB-like connection traces. Each small SVG is individually visibility-gated.
+   The apparent glow uses a soft extra stroke, not a heavy SVG blur filter. */
+.circuit-layer{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:layout style;isolation:isolate}
+.circuit-route{position:absolute;display:block;overflow:hidden;pointer-events:none;contain:paint;--wire:#65d9e5;--pulse:#d7fdff}
+.circuit-route.tone-violet{--wire:#b3a3ff;--pulse:#f1e9ff}
+.circuit-route.tone-green{--wire:#75e4ba;--pulse:#e5fff3}
+.circuit-track,.circuit-secondary,.circuit-pulse,.circuit-halo,.circuit-branch{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.circuit-track{stroke:var(--wire);stroke-width:1.15;opacity:.47}
+.circuit-secondary{stroke:var(--wire);stroke-width:.7;opacity:.23}
+.circuit-branch{stroke:var(--wire);stroke-width:.8;opacity:.46}
+.circuit-node{fill:#142c3a;stroke:var(--wire);stroke-width:1.05;opacity:.87}
+.circuit-node-inner{fill:var(--pulse);opacity:.65}
+.circuit-halo,.circuit-pulse{stroke-dasharray:6 94;stroke-dashoffset:100;animation:circuit-saber-travel var(--pulse-time,5.8s) linear infinite;animation-delay:var(--pulse-delay,0s);animation-play-state:paused}
+.circuit-halo{stroke:var(--wire);stroke-width:6;opacity:.32}
+.circuit-pulse{stroke:var(--pulse);stroke-width:1.8;opacity:.98}
+.circuit-route.reverse .circuit-halo,.circuit-route.reverse .circuit-pulse{animation-direction:reverse}
+.circuit-route.route-visible .circuit-halo,.circuit-route.route-visible .circuit-pulse{animation-play-state:running}
+@keyframes circuit-saber-travel{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+html.scroll-priority .circuit-halo,html.scroll-priority .circuit-pulse,html.media-priority .circuit-halo,html.media-priority .circuit-pulse,html.document-hidden .circuit-halo,html.document-hidden .circuit-pulse{animation-play-state:paused!important}
+html.performance-lite .circuit-halo{display:none}
+@media(max-width:800px){.circuit-track{opacity:.54;stroke-width:1}.circuit-halo{stroke-width:4;opacity:.24}.circuit-pulse{stroke-width:1.65}.circuit-secondary{opacity:.18}}
+@media(prefers-reduced-motion:reduce){.circuit-halo,.circuit-pulse{display:none!important;animation:none!important}}

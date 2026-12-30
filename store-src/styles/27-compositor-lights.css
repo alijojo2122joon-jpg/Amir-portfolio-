@@ -1,0 +1,7 @@
+/* Compositor PCB lights: no SVG dash repaint on static routes. */
+.composite-route>.circuit-static{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.composite-route>.circuit-light{position:absolute;top:-2px;left:-7px;width:14px;height:4px;border-radius:999px;background:linear-gradient(90deg,transparent,var(--wire) 18%,#fff 38% 62%,var(--wire) 82%,transparent);box-shadow:0 0 4px 1px var(--wire);opacity:0;pointer-events:none;transform-origin:center;transition:opacity .12s linear}
+.composite-route.route-visible>.circuit-light{opacity:1;will-change:transform}
+html.download-priority .composite-route>.circuit-light,html.media-priority .composite-route>.circuit-light,html.document-hidden .composite-route>.circuit-light{opacity:0;will-change:auto}
+@media(max-width:800px){
+  

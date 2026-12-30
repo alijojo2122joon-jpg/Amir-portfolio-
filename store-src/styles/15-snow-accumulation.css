@@ -1,0 +1,22 @@
+/* Selective snow accumulation: shaped mounds resting on exposed edges only. */
+.winter-surface:not(.float){position:relative}
+.winter-surface>.winter-cap{position:absolute!important;top:-15px;width:clamp(62px,22%,142px)!important;height:21px!important;overflow:visible;z-index:1;pointer-events:none;fill:none;stroke:none;opacity:.97}
+.winter-cap-left{left:24px}.winter-cap-right{right:24px;left:auto}
+.winter-surface>.winter-cap path{vector-effect:non-scaling-stroke}
+.nav.winter-surface>.winter-cap{top:-13px;height:20px!important;width:clamp(65px,15%,140px)!important}
+.nav.winter-surface>.winter-cap-left{left:32px}.nav.winter-surface>.winter-cap-right{right:36px;width:clamp(45px,10%,95px)!important}
+.primary.winter-surface>.winter-cap{top:-14px;right:19px;width:clamp(70px,45%,102px)!important;height:20px!important}
+.float.winter-surface>.winter-cap{top:-11px;height:16px!important;width:clamp(52px,54%,95px)!important}
+.float.winter-surface>.winter-cap-left{left:15px}.float.winter-surface>.winter-cap-right{right:15px}
+.app-card.winter-surface{overflow:clip;overflow-clip-margin:14px}
+.app-card.winter-surface>.winter-cap,.about.winter-surface>.winter-cap{top:-16px;left:31px;width:clamp(90px,24%,151px)!important;height:24px!important}
+.app-card.winter-surface>.winter-cap-right{left:auto;right:31px}
+@media(max-width:800px){
+  .nav.winter-surface>.winter-cap{top:-10px;height:16px!important;width:70px!important}
+  .nav.winter-surface>.winter-cap-left{left:20px}.nav.winter-surface>.winter-cap-right{right:24px;width:46px!important}
+  .primary.winter-surface>.winter-cap{top:-11px;height:16px!important;width:78px!important;right:15px}
+  .float.winter-surface>.winter-cap{top:-9px;height:12px!important;width:clamp(48px,55%,77px)!important}
+  .float.winter-surface>.winter-cap-left{left:13px}.float.winter-surface>.winter-cap-right{right:13px}
+  .app-card.winter-surface>.winter-cap,.about.winter-surface>.winter-cap{top:-12px;height:18px!important;left:25px;width:90px!important}
+  .app-card.winter-surface>.winter-cap-right{left:auto;right:25px}
+}

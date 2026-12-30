@@ -1,0 +1,20 @@
+/* Art-directed opening: crisp technology artwork, gradually diffused lower down. */
+.tech-bg{filter:none;opacity:.87;transform:none}
+.tech-tile{filter:saturate(.9);mask-image:radial-gradient(ellipse at center,black 22%,#000c 58%,transparent 86%)}
+.t1,.t2,.t3{filter:saturate(.95)}
+.t4,.t5,.t6{filter:saturate(.9) blur(calc(32px * var(--blur-strength)))}
+.ambient{background:linear-gradient(180deg,#1015281a 0,#10152840 17%,#14182b99 43%,#14182b 70%)}
+.hero{grid-template-columns:1.12fr .88fr;gap:clamp(22px,4vw,58px)}
+.hero h1{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-weight:950;font-stretch:condensed;font-size:clamp(56px,6.3vw,100px);line-height:.91;letter-spacing:-.073em;margin:23px 0 25px;text-shadow:0 4px 32px #081c2855}
+.hero h1 span,.hero h1 em{display:block;white-space:nowrap}
+.hero h1 span{color:#e8f7f7}
+.hero h1 em{background:linear-gradient(160deg,#e8ffff 0%,#6ce9ea 35%,#46b4ca 75%,#85a3ef 100%);background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:none;opacity:.92}
+.brand-mark.logo-mark,.about-mark.logo-mark{display:block;overflow:hidden;background:#fff;padding:0;letter-spacing:normal}
+.brand-mark.logo-mark{width:48px;height:48px;border-radius:14px}
+.logo-mark img{width:100%;height:100%;display:block;object-fit:contain}
+.about-mark.logo-mark{width:112px;height:112px}
+@media(min-width:801px) and (max-width:1050px){.hero h1{font-size:clamp(48px,6.4vw,74px)}}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.hero-copy h1{font-size:clamp(49px,11.3vw,83px);line-height:.94;letter-spacing:-.07em}.tech-bg{opacity:.83}.t3,.t4{filter:saturate(.92) blur(1px)}.t5,.t6{filter:saturate(.9) blur(2.24px)}.brand-mark.logo-mark{width:42px;height:42px}.about-mark.logo-mark{width:75px;height:75px}}
+@media(max-width:360px){.hero-copy h1{font-size:clamp(39px,11.7vw,45px)}.brand-mark.logo-mark{width:35px;height:35px}.about-mark.logo-mark{display:none}}
+
+
