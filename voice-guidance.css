@@ -1,0 +1,47 @@
+/* Optional recorded audio feedback, visually integrated with the leather interface. */
+.voice-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  border-radius: 12px;
+  padding: 7px 10px;
+  background: linear-gradient(145deg, #243d47, #101c24);
+  color: #c8f7ff;
+  border: 1px solid #7acbd55c;
+  box-shadow:
+    inset 0 1px 0 #e7fbff24,
+    0 4px 10px #0006;
+  cursor: pointer;
+  font:
+    700 12px/1.1 system-ui,
+    sans-serif;
+  white-space: nowrap;
+}
+.voice-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.voice-toggle[aria-pressed="false"] {
+  color: #b4c3c6;
+  border-color: #94a5aa44;
+  background: linear-gradient(145deg, #333d43, #1b252b);
+}
+.voice-toggle[aria-pressed="false"] .voice-wave {
+  opacity: 0.25;
+}
+.voice-toggle:focus-visible {
+  outline: 2px solid #c5fcff;
+  outline-offset: 3px;
+}
+@media (max-width: 800px) {
+  .voice-toggle {
+    min-height: 36px;
+  }
+}

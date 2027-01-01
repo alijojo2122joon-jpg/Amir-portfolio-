@@ -1,0 +1,163 @@
+{
+  "welcome": {
+    "source_start": 0.0,
+    "source_end": 2.25,
+    "duration_s": 2.25,
+    "peak_dbfs": -5.150000095367432
+  },
+  "download": {
+    "source_start": 2.77,
+    "source_end": 7.53,
+    "duration_s": 4.76,
+    "peak_dbfs": -3.4800000190734863
+  },
+  "android": {
+    "source_start": 7.99,
+    "source_end": 11.76,
+    "duration_s": 3.77,
+    "peak_dbfs": -2.440000057220459
+  },
+  "windows": {
+    "source_start": 12.22,
+    "source_end": 15.81,
+    "duration_s": 3.59,
+    "peak_dbfs": -2.4600000381469727
+  },
+  "complete": {
+    "source_start": 16.33,
+    "source_end": 17.69,
+    "duration_s": 1.36,
+    "peak_dbfs": -3.0299999713897705
+  },
+  "paused": {
+    "source_start": 18.13,
+    "source_end": 19.96,
+    "duration_s": 1.83,
+    "peak_dbfs": -4.400000095367432
+  },
+  "resume": {
+    "source_start": 20.47,
+    "source_end": 21.78,
+    "duration_s": 1.31,
+    "peak_dbfs": -3.880000114440918
+  },
+  "cancel": {
+    "source_start": 22.11,
+    "source_end": 23.86,
+    "duration_s": 1.75,
+    "peak_dbfs": -2.559999942779541
+  },
+  "error": {
+    "source_start": 24.26,
+    "source_end": 27.7,
+    "duration_s": 3.44,
+    "peak_dbfs": -2.6700000762939453
+  },
+  "apps": {
+    "source_start": 28.02,
+    "source_end": 30.68,
+    "duration_s": 2.66,
+    "peak_dbfs": -2.940000057220459
+  },
+  "games": {
+    "source_start": 31.08,
+    "source_end": 32.45,
+    "duration_s": 1.37,
+    "peak_dbfs": -2.299999952316284
+  },
+  "creative": {
+    "source_start": 32.85,
+    "source_end": 34.72,
+    "duration_s": 1.87,
+    "peak_dbfs": -2.6500000953674316
+  },
+  "utilities": {
+    "source_start": 35.16,
+    "source_end": 37.15,
+    "duration_s": 1.99,
+    "peak_dbfs": -2.450000047683716
+  },
+  "all": {
+    "source_start": 37.53,
+    "source_end": 39.22,
+    "duration_s": 1.69,
+    "peak_dbfs": -2.390000104904175
+  },
+  "search": {
+    "source_start": 39.54,
+    "source_end": 41.26,
+    "duration_s": 1.72,
+    "peak_dbfs": -2.450000047683716
+  },
+  "no_results": {
+    "source_start": 41.73,
+    "source_end": 43.77,
+    "duration_s": 2.04,
+    "peak_dbfs": -2.2300000190734863
+  },
+  "gallery": {
+    "source_start": 44.13,
+    "source_end": 45.62,
+    "duration_s": 1.49,
+    "peak_dbfs": -3.5399999618530273
+  },
+  "about": {
+    "source_start": 46.05,
+    "source_end": 48.95,
+    "duration_s": 2.9,
+    "peak_dbfs": -3.680000066757202
+  },
+  "music_on": {
+    "source_start": 49.41,
+    "source_end": 51.08,
+    "duration_s": 1.67,
+    "peak_dbfs": -2.200000047683716
+  },
+  "music_off": {
+    "source_start": 51.65,
+    "source_end": 53.27,
+    "duration_s": 1.62,
+    "peak_dbfs": -3.0299999713897705
+  },
+  "voice_off": {
+    "source_start": 53.73,
+    "source_end": 55.25,
+    "duration_s": 1.52,
+    "peak_dbfs": -2.4000000953674316
+  },
+  "keep_open": {
+    "source_start": 4.79,
+    "source_end": 7.53,
+    "duration_s": 2.74,
+    "peak_dbfs": -4.199999809265137
+  },
+  "voice_on": {
+    "source_parts": [
+      [
+        53.73,
+        54.597
+      ],
+      [
+        50.505,
+        51.08
+      ]
+    ],
+    "edited_from_supplied_speech": true,
+    "duration_s": 1.487,
+    "peak_dbfs": -2.4000000953674316
+  },
+  "download_android": {
+    "assembled_from": [
+      "android",
+      "keep_open"
+    ],
+    "duration_s": 6.61
+  },
+  "download_windows": {
+    "assembled_from": [
+      "windows",
+      "keep_open"
+    ],
+    "duration_s": 6.43
+  }
+}
