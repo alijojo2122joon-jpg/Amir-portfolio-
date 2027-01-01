@@ -1,0 +1,655 @@
+/* Econogreen storefront material system.
+ * Original, tileable leather grains; layered shapes are CSS geometry.
+ * The intro, catalog functionality and download engine remain independent. */
+:root {
+  --leather-grain: url("media/leather-grain.webp");
+  --leather-rib: url("media/leather-ribbed.webp");
+  --leather-ink: #eff6f8;
+  --leather-muted: #b8c2c8;
+  --leather-cyan: #7deafa;
+  --leather-rim: #8fa9ad4d;
+  --leather-shadow:
+    0 20px 44px #0009, inset 0 1px 1px #e2f1f226, inset 0 -3px 7px #0007;
+  --bg: #16191c;
+  --ink: var(--leather-ink);
+  --muted: var(--leather-muted);
+  --cyan: var(--leather-cyan);
+  --stroke: var(--leather-rim);
+}
+body {
+  isolation: isolate;
+  background: #16191c;
+  color: var(--leather-ink);
+}
+/* The original decorative background is superseded by the layered material.
+   It is hidden, not removed, so the existing storefront logic is untouched. */
+.tech-bg,
+.ambient,
+.hero-lamp-scene {
+  display: none !important;
+}
+.hero::before {
+  display: none !important;
+}
+.winter-snowfall {
+  opacity: 0.08;
+}
+.winter-surface > .winter-cap {
+  display: none !important;
+}
+.circuit-layer {
+  opacity: 0.28;
+}
+
+/* Fixed art behind the whole scrolling catalog. Every piece has its own texture,
+   bevel, depth, and silhouette: this is not a flat photo of the reference. */
+.leather-stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  z-index: -2;
+  contain: strict;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 54% 42%,
+    #2c3236,
+    #191b1e 64%,
+    #101214
+  );
+}
+.leather-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background:
+    linear-gradient(100deg, #080d1052 0%, #080d1012 45%, transparent 68%),
+    radial-gradient(ellipse at center, transparent 43%, #0306096e 100%);
+  pointer-events: none;
+}
+.leather-shape {
+  position: absolute;
+  display: block;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  border-radius: var(--r, clamp(18px, 2.8vw, 43px));
+  z-index: var(--z, 1);
+  background-image:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, var(--hi, 0.09)),
+      rgba(0, 0, 0, var(--lo, 0.38))
+    ),
+    var(--grain, var(--leather-grain));
+  background-size:
+    100% 100%,
+    var(--tile, 290px) var(--tile, 290px);
+  background-color: #32373b;
+  border: 1px solid #dbedee18;
+  box-shadow:
+    inset 1px 2px 1px #f1f8f526,
+    inset -3px -4px 10px #0008,
+    10px 19px 24px #0009,
+    28px 38px 68px #0005;
+}
+.leather-shape.rib {
+  --grain: var(--leather-rib);
+  --tile: 360px;
+}
+.leather-shape.deep {
+  --hi: 0.015;
+  --lo: 0.71;
+}
+.leather-shape.silver {
+  --hi: 0.35;
+  --lo: 0.13;
+}
+.leather-shape.medium {
+  --hi: 0.14;
+  --lo: 0.29;
+}
+.leather-shape.edge-lit::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: inherit;
+  border: 1px solid #81dce933;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  box-shadow: 0 0 9px #6fe7f612;
+}
+/* Large underlays, then smaller overlapping plates, like leather upholstery samples. */
+.leather-shape:nth-child(1) {
+  --x: -6%;
+  --y: -16%;
+  --w: 29%;
+  --h: 72%;
+  --z: 1;
+}
+.leather-shape:nth-child(2) {
+  --x: 16%;
+  --y: -23%;
+  --w: 17%;
+  --h: 66%;
+  --z: 2;
+}
+.leather-shape:nth-child(3) {
+  --x: 30%;
+  --y: -13%;
+  --w: 18%;
+  --h: 83%;
+  --z: 1;
+}
+.leather-shape:nth-child(4) {
+  --x: 46%;
+  --y: -17%;
+  --w: 35%;
+  --h: 50%;
+  --z: 3;
+}
+.leather-shape:nth-child(5) {
+  --x: 75%;
+  --y: -12%;
+  --w: 19%;
+  --h: 64%;
+  --z: 2;
+}
+.leather-shape:nth-child(6) {
+  --x: 91%;
+  --y: 12%;
+  --w: 17%;
+  --h: 83%;
+  --z: 4;
+}
+.leather-shape:nth-child(7) {
+  --x: -7%;
+  --y: 38%;
+  --w: 20%;
+  --h: 79%;
+  --z: 3;
+}
+.leather-shape:nth-child(8) {
+  --x: 9%;
+  --y: 33%;
+  --w: 34%;
+  --h: 39%;
+  --z: 5;
+  --r: 28px;
+}
+.leather-shape:nth-child(9) {
+  --x: 16%;
+  --y: 66%;
+  --w: 22%;
+  --h: 48%;
+  --z: 2;
+}
+.leather-shape:nth-child(10) {
+  --x: 36%;
+  --y: 52%;
+  --w: 27%;
+  --h: 72%;
+  --z: 4;
+}
+.leather-shape:nth-child(11) {
+  --x: 56%;
+  --y: 24%;
+  --w: 26%;
+  --h: 60%;
+  --z: 5;
+}
+.leather-shape:nth-child(12) {
+  --x: 73%;
+  --y: 67%;
+  --w: 22%;
+  --h: 44%;
+  --z: 6;
+}
+.leather-shape:nth-child(13) {
+  --x: 44%;
+  --y: 10%;
+  --w: 18%;
+  --h: 17%;
+  --z: 8;
+  --r: 28px;
+}
+.leather-shape:nth-child(14) {
+  --x: 24%;
+  --y: 42%;
+  --w: 12%;
+  --h: 17%;
+  --z: 9;
+  --r: 25px;
+}
+.leather-shape:nth-child(15) {
+  --x: 66%;
+  --y: 53%;
+  --w: 13%;
+  --h: 15%;
+  --z: 9;
+  --r: 24px;
+}
+.leather-shape:nth-child(16) {
+  --x: 4%;
+  --y: 77%;
+  --w: 16%;
+  --h: 13%;
+  --z: 9;
+  --r: 19px;
+}
+.leather-shape:nth-child(17) {
+  --x: 87%;
+  --y: 32%;
+  --w: 11%;
+  --h: 13%;
+  --z: 10;
+  --r: 19px;
+}
+.leather-shape:nth-child(18) {
+  --x: 46%;
+  --y: 86%;
+  --w: 16%;
+  --h: 18%;
+  --z: 9;
+  --r: 22px;
+}
+
+/* Circuit accents and original 3D ceramic-style fasteners. */
+.leather-detail {
+  position: absolute;
+  z-index: 12;
+  width: clamp(50px, 7vw, 106px);
+  aspect-ratio: 2.1;
+  border-radius: 22px;
+  background: linear-gradient(
+    145deg,
+    #bcc9cd,
+    #76878c 26%,
+    #323b40 82%,
+    #6c7d82
+  );
+  border: 1px solid #e0f3f334;
+  box-shadow:
+    inset 1px 1px 0 #eaf9ff61,
+    0 9px 16px #0009;
+}
+.leather-detail::before {
+  content: "";
+  position: absolute;
+  inset: 17%;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #15222b, #070b10);
+  box-shadow:
+    inset 1px 1px 4px #000c,
+    0 0 0 1px #b6d8df35;
+}
+.leather-detail::after {
+  content: "";
+  position: absolute;
+  left: 33%;
+  right: 33%;
+  top: 47%;
+  height: 2px;
+  background: #9beeff;
+  box-shadow: 0 0 8px #2edafd;
+}
+.leather-detail.d1 {
+  top: 12%;
+  right: 5%;
+  transform: rotate(90deg);
+}
+.leather-detail.d2 {
+  bottom: 12%;
+  left: 5%;
+}
+.leather-detail.d3 {
+  bottom: 5%;
+  right: 17%;
+  transform: rotate(-90deg);
+}
+.leather-circuit {
+  position: absolute;
+  z-index: 11;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.52;
+  pointer-events: none;
+}
+.leather-circuit path {
+  fill: none;
+  stroke: #75cbd8;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.leather-circuit circle {
+  fill: #273d42;
+  stroke: #85d2dc;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Actual storefront surfaces: leather cladding, pale bevels, and recessed controls. */
+.nav,
+.about,
+.app-card,
+.app-card.wide,
+.glass,
+.float.fluid-badge {
+  color: var(--leather-ink);
+  background-color: #22272b;
+  background-image:
+    linear-gradient(135deg, #0b121398, #080d11c7), var(--leather-grain);
+  background-size:
+    100% 100%,
+    270px 270px;
+  border-color: #e4f0f52e;
+  box-shadow: var(--leather-shadow);
+}
+.nav {
+  background-image:
+    linear-gradient(135deg, #18212690, #11171bd0), var(--leather-rib);
+}
+.nav nav a {
+  color: #c4cdd1;
+}
+.nav nav a:hover,
+.nav nav a.nav-active {
+  color: #e3fbff;
+  background: #10242b;
+  border-color: #7ad7e766;
+  box-shadow:
+    inset 0 1px 1px #a0e4eb26,
+    0 0 10px #50ddff13;
+}
+.app-card.wide {
+  background-image:
+    radial-gradient(ellipse at 100% 0%, #12414b55, transparent 52%),
+    linear-gradient(135deg, #141d22ad, #080e12d9), var(--leather-grain);
+  background-size:
+    100% 100%,
+    100% 100%,
+    270px 270px;
+}
+.app-card::before {
+  border-color: #deedf123;
+}
+.hero-copy h1 {
+  text-shadow: 0 6px 24px #000c;
+}
+.hero-copy p,
+.hero-note {
+  color: #d4e0e2;
+  text-shadow: 0 2px 6px #000b;
+}
+.hero-image {
+  border-color: #9ecbd971;
+  outline-color: #3b4b51;
+  box-shadow:
+    0 0 0 6px #272c30,
+    0 0 0 8px #9db8c42b,
+    0 26px 45px #000a,
+    0 0 22px #30dfff20;
+}
+.float.fluid-badge {
+  background:
+    linear-gradient(135deg, #273239bb, #101a1eea), var(--leather-rib) !important;
+  background-size:
+    100% 100%,
+    240px 240px !important;
+  border: 1px solid #b1d4dc55 !important;
+  box-shadow:
+    0 8px 20px #0009,
+    inset 0 1px 0 #d8f7ff26 !important;
+}
+.float.fluid-badge > .fluid-contour {
+  opacity: 0 !important;
+}
+.primary,
+.download {
+  color: #e7fbff;
+  background: linear-gradient(155deg, #243e47, #101f27 48%, #0a151c 85%);
+  border: 1px solid #79d9ed;
+  box-shadow:
+    inset 0 1px 0 #e8fcff39,
+    inset 0 -3px 7px #05090c,
+    0 0 0 3px #45545d,
+    0 7px 18px #0008,
+    0 0 15px #2bd5f02d;
+  text-shadow: 0 0 9px #70eaff33;
+}
+.primary:hover,
+.download:hover {
+  background: linear-gradient(155deg, #2b505c, #122e35 55%, #0d2028);
+}
+.primary:focus-visible,
+.download:focus-visible,
+.chip:focus-visible {
+  outline: 2px solid #c5fcff;
+  outline-offset: 5px;
+}
+.chip {
+  color: #cbd7d9;
+  background: linear-gradient(145deg, #363e44, #1a2328);
+  border-color: #a3c4cb35;
+  box-shadow:
+    inset 1px 1px 1px #fff1,
+    0 6px 12px #0008;
+}
+.chip.active {
+  color: #e2fbff;
+  background: #132a32;
+  border-color: #7deafa;
+  box-shadow:
+    inset 1px 1px 3px #060a0d,
+    0 0 13px #44d6f329;
+}
+.search {
+  background: #10171b;
+  border-color: #72878d66;
+  box-shadow:
+    inset 1px 3px 10px #0009,
+    0 1px 0 #d3f4f51f;
+}
+.search input,
+.search input::placeholder {
+  color: #d6e2e5;
+}
+.version,
+.feature-tags > span,
+.app-meta {
+  border-color: #cadcdd29;
+}
+.version,
+.feature-tags > span {
+  background: #0c151a88;
+  color: #d8e6e7;
+}
+.app-meta span,
+.tag,
+.catalog-head p,
+.about p,
+.muted {
+  color: #b7c8ca;
+}
+.app-icon,
+.game-feature,
+.gallery button {
+  border-color: #b8dce044;
+  background-color: #121a20;
+  box-shadow: 0 6px 14px #0007;
+}
+.game-feature figcaption,
+.media-note {
+  background: #101a1f;
+  color: #c5d8da;
+}
+.footer {
+  color: #c4d1d5;
+  text-shadow: 0 2px 4px #0008;
+}
+
+/* Keep the overlap visible on a narrow screen without compromising tap targets. */
+@media (max-width: 800px) {
+  .leather-shape {
+    --r: 24px;
+    --tile: 230px;
+    box-shadow:
+      inset 1px 2px 1px #fff2,
+      inset -3px -3px 8px #0008,
+      7px 12px 19px #000b,
+      15px 24px 35px #0007;
+  }
+  .leather-shape.rib {
+    --tile: 270px;
+  }
+  .leather-stage::after {
+    background: radial-gradient(
+      ellipse at center,
+      transparent 28%,
+      #02060930 85%
+    );
+  }
+  .leather-shape:nth-child(1) {
+    --x: -15%;
+    --y: -10%;
+    --w: 46%;
+    --h: 47%;
+  }
+  .leather-shape:nth-child(2) {
+    --x: 23%;
+    --y: -12%;
+    --w: 25%;
+    --h: 46%;
+  }
+  .leather-shape:nth-child(3) {
+    --x: 44%;
+    --y: -8%;
+    --w: 35%;
+    --h: 52%;
+  }
+  .leather-shape:nth-child(4) {
+    --x: 68%;
+    --y: -9%;
+    --w: 39%;
+    --h: 31%;
+  }
+  .leather-shape:nth-child(5) {
+    --x: 74%;
+    --y: 15%;
+    --w: 37%;
+    --h: 48%;
+  }
+  .leather-shape:nth-child(6) {
+    --x: 86%;
+    --y: 57%;
+    --w: 21%;
+    --h: 47%;
+  }
+  .leather-shape:nth-child(7) {
+    --x: -14%;
+    --y: 31%;
+    --w: 42%;
+    --h: 54%;
+  }
+  .leather-shape:nth-child(8) {
+    --x: 10%;
+    --y: 29%;
+    --w: 44%;
+    --h: 26%;
+  }
+  .leather-shape:nth-child(9) {
+    --x: 16%;
+    --y: 67%;
+    --w: 34%;
+    --h: 43%;
+  }
+  .leather-shape:nth-child(10) {
+    --x: 32%;
+    --y: 51%;
+    --w: 40%;
+    --h: 57%;
+  }
+  .leather-shape:nth-child(11) {
+    --x: 54%;
+    --y: 27%;
+    --w: 36%;
+    --h: 42%;
+  }
+  .leather-shape:nth-child(12) {
+    --x: 68%;
+    --y: 66%;
+    --w: 29%;
+    --h: 36%;
+  }
+  .leather-shape:nth-child(13) {
+    --x: 40%;
+    --y: 6%;
+    --w: 29%;
+    --h: 14%;
+    --r: 20px;
+  }
+  .leather-shape:nth-child(14) {
+    --x: 13%;
+    --y: 47%;
+    --w: 29%;
+    --h: 14%;
+    --r: 18px;
+  }
+  .leather-shape:nth-child(15) {
+    --x: 61%;
+    --y: 46%;
+    --w: 27%;
+    --h: 14%;
+    --r: 18px;
+  }
+  .leather-shape:nth-child(16) {
+    --x: -5%;
+    --y: 80%;
+    --w: 29%;
+    --h: 11%;
+    --r: 15px;
+  }
+  .leather-shape:nth-child(17) {
+    --x: 79%;
+    --y: 27%;
+    --w: 18%;
+    --h: 10%;
+    --r: 15px;
+  }
+  .leather-shape:nth-child(18) {
+    --x: 45%;
+    --y: 84%;
+    --w: 31%;
+    --h: 15%;
+    --r: 19px;
+  }
+  .leather-circuit {
+    opacity: 0.32;
+  }
+  .hero-image {
+    box-shadow:
+      0 0 0 4px #20292e,
+      0 0 0 5px #adcbd22b,
+      0 14px 25px #0009;
+  }
+  .nav,
+  .about,
+  .app-card,
+  .app-card.wide {
+    box-shadow:
+      0 9px 22px #0008,
+      inset 0 1px 0 #d8e9ec29;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-snowfall {
+    display: none;
+  }
+  .leather-stage,
+  .leather-stage * {
+    animation: none !important;
+  }
+}
