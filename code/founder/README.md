@@ -1,0 +1,2 @@
+# Founder section
+The owner provided and explicitly requested the portrait for the public About section. The original WebP contains no EXIF or XMP metadata and is used unchanged. The public profile uses the store’s existing public name and describes the existing software and game portfolio; no location, private contact details, or other personal details are included. The intro and all prior product/download functionality are retained.
