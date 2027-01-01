@@ -95,11 +95,11 @@
   function resize() {
     w = innerWidth;
     h = innerHeight;
-    dpr = Math.min(devicePixelRatio || 1, w < 700 ? 1.7 : 1.8);
+    dpr = Math.min(devicePixelRatio || 1, root.classList.contains("eg-embedded") ? 1 : w < 700 ? 1.7 : 1.8);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     unit = Math.min(w * 0.34, h * 0.29, 330);
-    renderer.resize();
+    try { renderer.resize(); } catch (error) { finish(); }
   }
   const rnd = (() => {
     let s = 2712027;
@@ -303,7 +303,7 @@
   function makeCanvas() {
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return null;
-    const count = w < 700 ? 5100 : 8500,
+    const count = root.classList.contains("eg-embedded") ? 2200 : w < 700 ? 5100 : 8500,
       pts = createPoints(count),
       colors = palette.map(
         (c) => `rgb(${c.map((x) => Math.round(x * 255)).join(",")})`,
@@ -390,14 +390,15 @@
       return;
     }
     const t = ms / 1000;
-    renderer.draw(t, state(t));
+    try { renderer.draw(t, state(t)); } catch (error) { finish(); return; }
     if (t > 5.42) overlay.classList.add("eg-out");
     frame = requestAnimationFrame(render);
   }
   try {
     w = innerWidth;
     h = innerHeight;
-    renderer = makeGpu();
+    // Embedded Android/social browsers can corrupt overlapping WebGL layers.
+    renderer = root.classList.contains("eg-embedded") ? null : makeGpu();
     if (!renderer) {
       const replacement = document.createElement("canvas");
       replacement.setAttribute("aria-hidden", "true");
@@ -406,6 +407,7 @@
       renderer = makeCanvas();
     }
     if (!renderer) return;
+    timer = setTimeout(finish, D + 350);
     document.body.append(overlay);
     for (const el of document.body.children) {
       if (el !== overlay && !el.inert) {
@@ -415,13 +417,13 @@
     }
     root.classList.add("eg-intro-active");
     resize();
+    if (finished) return;
     skip.addEventListener("click", finish, { once: true });
     window.addEventListener("resize", resize);
     document.addEventListener("keydown", keys);
     document.addEventListener("visibilitychange", visibility);
     window.addEventListener("pageshow", pageshow);
     canvas.addEventListener("webglcontextlost", finish, { once: true });
-    timer = setTimeout(finish, D + 350);
     start = performance.now();
     frame = requestAnimationFrame(render);
   } catch (e) {

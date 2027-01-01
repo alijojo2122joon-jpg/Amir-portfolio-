@@ -6,7 +6,8 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const layerCount = stage.querySelectorAll(".leather-shape").length;
   if (!layerCount) return;
-  const maxShift = matchMedia("(max-width: 800px)").matches ? 9 : 13;
+  const mobile = matchMedia("(max-width: 800px)");
+  const maxShift = () => mobile.matches ? 5 : 10;
   let frame = 0,
     lastY = window.scrollY,
     lastTime = performance.now(),
@@ -16,9 +17,12 @@
   const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
   const blocked = () =>
     reduced.matches ||
+    document.documentElement.classList.contains("eg-embedded") ||
     document.hidden ||
     document.documentElement.classList.contains("eg-intro-active") ||
-    document.documentElement.classList.contains("download-priority");
+    document.documentElement.classList.contains("download-priority") ||
+    document.documentElement.classList.contains("media-priority") ||
+    document.documentElement.classList.contains("performance-lite");
   function paint() {
     stage.style.setProperty("--leather-shift", `${current.toFixed(2)}px`);
     stage.style.setProperty("--leather-glow", glow.toFixed(3));
@@ -43,7 +47,7 @@
     }
     current += (target - current) * 0.22;
     target *= 0.7;
-    const desiredGlow = Math.min(1, Math.abs(target) / maxShift);
+    const desiredGlow = Math.min(1, Math.abs(target) / maxShift());
     glow += (desiredGlow - glow) * 0.15;
     if (Math.abs(current) < 0.045 && Math.abs(target) < 0.045 && glow < 0.012) {
       reset();
@@ -65,7 +69,7 @@
     }
     if (!dy) return;
     // Direction and intensity follow the user's physical scrolling speed.
-    target = clamp((dy / dt) * 7.5, -maxShift, maxShift);
+    target = clamp((dy / dt) * 7.5, -maxShift(), maxShift());
     if (!frame) frame = requestAnimationFrame(tick);
   }
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -74,4 +78,5 @@
   });
   window.addEventListener("pagehide", reset);
   reduced.addEventListener?.("change", reset);
+  mobile.addEventListener?.("change", reset);
 })();

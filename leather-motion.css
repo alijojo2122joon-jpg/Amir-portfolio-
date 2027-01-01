@@ -67,3 +67,20 @@
     opacity: 0;
   }
 }
+
+/* Mobile keeps the texture and just six small depth accents moving. */
+@media (max-width: 800px) {
+  .leather-stage .leather-shape:nth-child(-n + 12),
+  .leather-stage .leather-circuit,
+  .leather-stage .leather-detail { transform: none; }
+  .leather-stage .leather-detail.d1 { transform: rotate(90deg); }
+  .leather-stage .leather-detail.d3 { transform: rotate(-90deg); }
+  .leather-stage::before { display: none; }
+}
+html.performance-lite .leather-stage .leather-shape,
+html.performance-lite .leather-stage .leather-circuit { transform: none; }
+html.performance-lite .leather-stage::before { display: none; }
+
+html.eg-embedded .leather-stage .leather-shape,
+html.eg-embedded .leather-stage .leather-circuit { transform: none; }
+html.eg-embedded .leather-stage::before { display: none; }

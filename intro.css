@@ -420,3 +420,28 @@
     opacity: 0;
   }
 }
+
+/* Never composite the store underneath the full-screen intro. In social
+   WebViews an alpha/WebGL layer can expose stale portions of the page. */
+html.eg-intro-active body > :not(.eg-intro) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+html.eg-embedded .eg-intro {
+  position: absolute;
+  height: 100vh;
+  min-height: 100%;
+  opacity: 1;
+  transition: none;
+  background: #071522;
+}
+html.eg-embedded .eg-intro.eg-out { opacity: 1; }
+html.eg-embedded .eg-intro .eg-board,
+html.eg-embedded .eg-intro .eg-modules,
+html.eg-embedded .eg-intro .eg-board *,
+html.eg-embedded .eg-intro .eg-modules * {
+  animation: none !important;
+  transition: none !important;
+  filter: none !important;
+  will-change: auto !important;
+}
