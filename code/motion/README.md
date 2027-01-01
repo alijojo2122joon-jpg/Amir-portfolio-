@@ -1,0 +1,3 @@
+# Scroll interaction
+
+The old paper-tear SVG, gestures, and procedural rip sound were removed as one isolated module. The replacement is a passive, velocity-responsive leather layer effect (`leather-motion.js` and `leather-motion.css`): larger plates move at different depths from small plates, and cyan circuit edges react subtly. The document's normal scrolling, gestures, content, audio guidance, and download logic are unchanged. Motion pauses during downloads and the entrance, respects reduced-motion preferences, and stops its animation loop when settled. Run `node code/motion/test-motion.cjs` from the repository root.

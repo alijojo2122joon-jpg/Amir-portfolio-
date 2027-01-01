@@ -39,20 +39,20 @@ html{overflow-x:hidden}body{overflow-x:clip}.game-feature{margin:0;overflow:hidd
 
 
 /* Full-viewport ink plane, revealed by an elongated directional tear. */
-.paper-seam{position:fixed;left:0;top:0;display:block;z-index:12;pointer-events:none;opacity:0;visibility:hidden;overflow:hidden;contain:paint;transition:opacity .23s ease,visibility 0s .23s}
-.paper-seam.is-visible{visibility:visible;opacity:1;transition:opacity .075s ease,visibility 0s}
-@media(prefers-reduced-motion:reduce){.paper-seam{display:none!important}}
 
-.sound-toggle{display:grid;place-items:center;flex:0 0 auto;width:34px;height:34px;border-radius:12px;border:1px solid #c4d8ff35;background:#25304c9a;color:#a7d8ea;cursor:pointer;padding:6px}
-.sound-toggle:hover{background:#5763836b;color:#f2ffff}.sound-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.sound-slash{display:none}.sound-toggle[aria-pressed=false] .sound-slash{display:block}
-@media(max-width:360px){.nav nav{gap:2px}.sound-toggle{width:28px;height:28px;padding:4px}.sound-toggle svg{width:16px;height:16px}}
-@media(prefers-reduced-motion:reduce){.sound-toggle{display:none}}
+
+
+
+
+
+@media(max-width:360px){.nav nav{gap:2px}}
+
 
 /* Smooth movement of the global code texture, synchronized with display refresh. */
-.paper-flow{animation:paper-code-stream 2.2s linear infinite;animation-play-state:paused;transform-box:fill-box}
-.paper-seam.is-visible .paper-flow{animation-play-state:running}
-@keyframes paper-code-stream{from{transform:translateY(0)}to{transform:translateY(-152px)}}
-@media(prefers-reduced-motion:reduce){.paper-flow{animation:none!important}}
+
+
+
+
 
 /* Optical motion study: God Rays, moving Light Sweep and velocity smear.
    No canvas, video overlays, or extra assets. Effects pause outside the hero. */

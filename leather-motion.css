@@ -1,0 +1,69 @@
+/* Three-dimensional layer motion replaces the old paper slit. */
+.leather-stage {
+  --leather-shift: 0px;
+  --leather-glow: 0;
+  --leather-sweep: 0px;
+}
+.leather-stage .leather-shape {
+  --motion-depth: 0.21;
+  transform: translate3d(
+    0,
+    calc(var(--leather-shift) * var(--motion-depth)),
+    0
+  );
+}
+.leather-stage .leather-shape:nth-child(3n) {
+  --motion-depth: -0.26;
+}
+.leather-stage .leather-shape:nth-child(n + 7):nth-child(-n + 12) {
+  --motion-depth: 0.55;
+}
+.leather-stage .leather-shape:nth-child(n + 13) {
+  --motion-depth: -0.88;
+}
+.leather-stage .leather-shape.edge-lit::after {
+  border-top-color: #9deafa87;
+  border-left-color: #9deafa47;
+  opacity: calc(0.28 + var(--leather-glow) * 0.62);
+  box-shadow: 0 0 13px #40d9ff29;
+}
+.leather-stage .leather-circuit {
+  transform: translate3d(0, calc(var(--leather-shift) * -0.23), 0);
+  opacity: calc(0.4 + var(--leather-glow) * 0.28);
+}
+.leather-stage .leather-detail {
+  transform: translate3d(0, calc(var(--leather-shift) * .68), 0) rotate(var(--motion-rotation, 0deg));
+}
+.leather-stage .leather-detail.d1 { --motion-rotation: 90deg; }
+.leather-stage .leather-detail.d3 { --motion-rotation: -90deg; }
+.leather-stage::before {
+  content: "";
+  position: absolute;
+  inset: -5%;
+  z-index: 20;
+  pointer-events: none;
+  opacity: calc(var(--leather-glow) * 0.14);
+  background: linear-gradient(
+    125deg,
+    transparent 30%,
+    #66d6e91c 46%,
+    #b4faff24 50%,
+    transparent 65%
+  );
+  transform: translate3d(0, var(--leather-sweep), 0);
+}
+@media (max-width: 800px) {
+  .leather-stage .leather-circuit {
+    opacity: calc(0.29 + var(--leather-glow) * 0.23);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leather-stage .leather-shape,
+  .leather-stage .leather-circuit {
+    transform: none;
+  }
+  .leather-stage .leather-detail { transform: rotate(var(--motion-rotation, 0deg)); }
+  .leather-stage::before {
+    opacity: 0;
+  }
+}
